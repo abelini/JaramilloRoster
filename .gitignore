@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+*.log
+
+# Datos personales reales: no se publican
+seed/people.sql

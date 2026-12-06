@@ -1,0 +1,15 @@
+name = "roster-app"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Sustituir database_id por el UUID real de la base al desplegar (fase 6).
+[[d1_databases]]
+binding = "DB"
+database_name = "roster-app"
+database_id = "21c43b10-c917-4d83-87f1-7778b57064c1"
+
+[assets]
+directory = "./public"
+
+[triggers]
+crons = ["0 6 1 * *"]

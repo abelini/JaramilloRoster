@@ -1,0 +1,117 @@
+/** Utilidades de fechas ISO (YYYY-MM-DD) interpretadas siempre en UTC. */
+export class CalendarDates {
+  /** Devuelve la fecha actual en formato ISO de solo fecha. */
+  public static today(): string {
+    return CalendarDates.format(new Date());
+  }
+
+  /** Convierte un Date a una fecha ISO de solo fecha. */
+  public static format(date: Date): string {
+    return date.toISOString().slice(0, 10);
+  }
+
+  /** Convierte una fecha ISO de solo fecha a Date en UTC. */
+  public static parse(value: string): Date {
+    return new Date(`${value}T00:00:00.000Z`);
+  }
+
+  /** Suma (o resta) días a una fecha ISO. */
+  public static addDays(value: string, days: number): string {
+    const date = CalendarDates.parse(value);
+    date.setUTCDate(date.getUTCDate() + days);
+    return CalendarDates.format(date);
+  }
+
+  /** Devuelve el día de la semana (1 = lunes ... 7 = domingo). */
+  public static weekday(value: string): number {
+    const day = CalendarDates.parse(value).getUTCDay();
+    return day === 0 ? 7 : day;
+  }
+
+  /** Devuelve el lunes de la semana que contiene la fecha. */
+  public static startOfWeek(value: string): string {
+    return CalendarDates.addDays(value, 1 - CalendarDates.weekday(value));
+  }
+
+  /** Devuelve el domingo de la semana que contiene la fecha. */
+  public static endOfWeek(value: string): string {
+    return CalendarDates.addDays(value, 7 - CalendarDates.weekday(value));
+  }
+
+  /** Calcula los días entre dos fechas (destino menos origen). */
+  public static daysBetween(from: string, to: string): number {
+    const milliseconds = CalendarDates.parse(to).getTime() - CalendarDates.parse(from).getTime();
+    return Math.round(milliseconds / 86_400_000);
+  }
+
+  /** Indica si la fecha está dentro del rango, extremos incluidos. */
+  public static isWithin(value: string, startDate: string, endDate: string): boolean {
+    return value >= startDate && value <= endDate;
+  }
+
+  /** Indica si dos rangos se solapan, extremos incluidos. */
+  public static rangesOverlap(
+    firstStart: string,
+    firstEnd: string,
+    secondStart: string,
+    secondEnd: string,
+  ): boolean {
+    return firstStart <= secondEnd && secondStart <= firstEnd;
+  }
+
+  /** Primer día del mes que empieza `months` meses después del mes de la fecha. */
+  public static firstDayOfMonthAfter(value: string, months: number): string {
+    const date = CalendarDates.parse(value);
+    return CalendarDates.format(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1)));
+  }
+
+  /**
+   * Primer día alineado al inicio de periodo (enero, mayo, septiembre con 4 meses).
+   * Si la fecha ya cae en un mes alineado, devuelve el día 1 de ese mismo mes.
+   */
+  public static alignedMonthStart(value: string, periodMonths: 2 | 4): string {
+    const date = CalendarDates.parse(value);
+    const remainder = date.getUTCMonth() % periodMonths;
+    const offset = remainder === 0 ? 0 : periodMonths - remainder;
+    return CalendarDates.format(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offset, 1)));
+  }
+
+  /** Último día de un periodo que empieza en `startDate` y dura `months` meses. */
+  public static lastDayOfPeriod(startDate: string, months: number): string {
+    return CalendarDates.addDays(CalendarDates.firstDayOfMonthAfter(startDate, months), -1);
+  }
+
+  /** Formatea una fecha larga en español, por ejemplo "jueves, 7 de enero de 2027". */
+  public static formatLong(value: string): string {
+    return new Intl.DateTimeFormat("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(CalendarDates.parse(value));
+  }
+
+  /** Formatea la semana de una fecha, por ejemplo "Semana del 23 al 29 de nov". */
+  public static formatWeekLabel(value: string): string {
+    const monday = CalendarDates.startOfWeek(value);
+    const sunday = CalendarDates.endOfWeek(monday);
+    const mondayDate = CalendarDates.parse(monday);
+    const sundayDate = CalendarDates.parse(sunday);
+    const shortMonth = new Intl.DateTimeFormat("es-ES", { month: "short", timeZone: "UTC" });
+    const startMonth = shortMonth.format(mondayDate);
+    const endMonth = shortMonth.format(sundayDate);
+    const sameYear = mondayDate.getUTCFullYear() === sundayDate.getUTCFullYear();
+    const sameMonth = sameYear && mondayDate.getUTCMonth() === sundayDate.getUTCMonth();
+
+    if (sameMonth) {
+      return `Semana del ${mondayDate.getUTCDate()} al ${sundayDate.getUTCDate()} de ${startMonth}`;
+    }
+
+    if (sameYear) {
+      return `Semana del ${mondayDate.getUTCDate()} de ${startMonth} al ${sundayDate.getUTCDate()} de ${endMonth}`;
+    }
+
+    return `Semana del ${mondayDate.getUTCDate()} de ${startMonth} de ${mondayDate.getUTCFullYear()} al ${sundayDate.getUTCDate()} de ${endMonth} de ${sundayDate.getUTCFullYear()}`;
+  }
+}

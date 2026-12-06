@@ -1,0 +1,750 @@
+:root {
+  --background: #f4f5f7;
+  --surface: #ffffff;
+  --surface-soft: #f8f9fb;
+  --border: #e2e5ea;
+  --border-strong: #c9cfd8;
+  --ink: #1c2430;
+  --ink-muted: #5b6675;
+  --ink-soft: #8b95a3;
+  --accent: #2f5b8f;
+  --accent-dark: #244a75;
+  --accent-soft: #eaf1f8;
+  --success: #1f6f4a;
+  --success-soft: #e8f5ee;
+  --danger: #b02a26;
+  --danger-soft: #fceceb;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgba(22, 30, 42, 0.05), 0 1px 3px rgba(22, 30, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+.app-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+}
+
+/* Cabecera sobria con la navegación alineada a la derecha. */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -1.5rem 2rem;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app-title h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+}
+
+.app-nav a {
+  position: relative;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.app-nav a:hover {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+
+.app-nav a.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+main {
+  animation: none;
+}
+
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+p {
+  max-width: 70ch;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(47, 91, 143, 0.35);
+  text-underline-offset: 2px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+a:hover {
+  color: var(--accent-dark);
+  text-decoration-color: currentColor;
+}
+
+/* Tablas limpias dentro de un contenedor con desplazamiento horizontal. */
+.table-wrap {
+  margin: 0 0 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr {
+  transition: background-color 150ms ease;
+}
+
+tbody tr:hover {
+  background: var(--surface-soft);
+}
+
+.roster-table {
+  min-width: 720px;
+}
+
+.roster-table th,
+.roster-table td {
+  font-size: 0.86rem;
+}
+
+/* La columna de fechas queda visible al desplazar la tabla en pantallas estrechas. */
+.roster-table th:first-child,
+.roster-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 14rem;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--border);
+}
+
+.roster-table thead th:first-child {
+  background: var(--surface-soft);
+}
+
+.roster-table tbody tr:hover td:first-child {
+  background: var(--surface-soft);
+}
+
+tbody tr.is-current {
+  background: var(--accent-soft);
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.unassigned {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.excluded {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.assignment-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--border-strong);
+}
+
+.assignment-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.published {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: rgba(31, 111, 74, 0.2);
+}
+
+.badge.draft {
+  color: var(--ink-muted);
+  background: #f1f2f4;
+  border-color: var(--border);
+}
+
+/* Tarjeta de formulario. */
+.panel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 760px;
+  margin: 1.5rem 0 2rem;
+  padding: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.panel-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.panel-form label.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.panel-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.panel-form legend {
+  padding: 0 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  max-width: 420px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--ink-soft);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+/* Botones. */
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.52rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+button:hover {
+  background: var(--accent-dark);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button.secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+button.secondary:hover {
+  background: var(--surface-soft);
+  border-color: var(--ink-soft);
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button.link:hover {
+  background: none;
+  color: var(--accent-dark);
+}
+
+button.link.danger {
+  color: var(--danger);
+}
+
+button.link.danger:hover {
+  color: #8c1f1c;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.actions form {
+  display: inline;
+}
+
+.inline-form {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.inline-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.inline-form select {
+  width: auto;
+}
+
+.message,
+.error {
+  padding: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+}
+
+.message {
+  border-color: rgba(31, 111, 74, 0.25);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.error {
+  border-color: rgba(176, 42, 38, 0.25);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+
+.empty {
+  padding: 1.25rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.period-info {
+  display: inline-block;
+  margin: 0 0 1.35rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.period-info strong {
+  color: var(--ink);
+}
+
+/* Reuniones del calendario. */
+.meeting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.meeting {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.meeting header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.meeting ul.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.meeting ul.roles li {
+  white-space: nowrap;
+}
+
+.role-label {
+  color: var(--ink-muted);
+}
+
+.roster-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.roster-heading h2 {
+  margin-bottom: 0.4rem;
+}
+
+.roster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.roster-actions form {
+  display: inline;
+}
+
+/* Pantallas medianas y pequeñas. */
+@media (max-width: 860px) {
+  .app-header {
+    align-items: flex-start;
+  }
+
+  .app-nav {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+  }
+
+  .app-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 0 1rem 2rem;
+  }
+
+  .app-header {
+    margin: 0 -1rem 1.5rem;
+    padding: 0.9rem 1rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+  }
+
+  .panel-form {
+    padding: 1rem;
+  }
+
+  .panel-form input[type="text"],
+  .panel-form input[type="date"],
+  .panel-form select,
+  .panel-form textarea {
+    max-width: none;
+  }
+
+  .inline-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .inline-form select {
+    width: 100%;
+  }
+
+  .actions,
+  .roster-actions {
+    gap: 0.5rem;
+  }
+
+  .roster-actions {
+    width: 100%;
+  }
+
+  .meeting {
+    padding: 0.9rem;
+  }
+
+  .meeting header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meeting ul.roles li {
+    white-space: normal;
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Versión imprimible del rol: solo la tabla, en blanco y negro. */
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .app-shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .no-print,
+  .app-header,
+  .panel-form,
+  .roster-actions,
+  .message,
+  .error,
+  .inline-form,
+  button {
+    display: none !important;
+  }
+
+  h2,
+  h3 {
+    color: #000000;
+  }
+
+  a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .table-wrap {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  table {
+    font-size: 10pt;
+  }
+
+  th,
+  td {
+    padding: 4px 6px;
+    border: 1px solid #999999;
+    color: #000000;
+    background: #ffffff;
+  }
+
+  thead th {
+    background: #eeeeee;
+    color: #000000;
+  }
+
+  .roster-table th:first-child,
+  .roster-table td:first-child {
+    position: static;
+    min-width: 0;
+    background: #ffffff;
+    box-shadow: none;
+  }
+
+  .roster-table thead th:first-child {
+    background: #eeeeee;
+  }
+
+  .hint,
+  .muted,
+  .role-label,
+  .period-info {
+    color: #444444;
+    background: #ffffff;
+    border-color: #bbbbbb;
+  }
+
+  .unassigned {
+    color: #000000;
+    font-weight: 600;
+  }
+
+  .assignment-link {
+    color: #000000;
+    border-bottom: none;
+  }
+
+  .badge {
+    border-color: #999999;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .meeting {
+    border-color: #999999;
+    box-shadow: none;
+  }
+
+  tbody tr:hover,
+  tbody tr.is-current {
+    background: #ffffff;
+  }
+}

@@ -1,0 +1,247 @@
+# Rol de asignaciones
+
+Aplicación web sobre Cloudflare Workers que guarda personas con permisos por rol, genera el rol de asignaciones de cada periodo, permite revisarlo y publicarlo, y lo expone como JSON para que otra aplicación lo consulte.
+
+- Runtime: Cloudflare Workers
+- HTTP: Hono + JSX renderizado en servidor + htmx
+- Base de datos: Cloudflare D1 (SQLite) con migraciones de Wrangler
+- Pruebas: Vitest
+
+## Requisitos
+
+- Node.js 20 o superior.
+- Una cuenta de Cloudflare para desplegar (no hace falta para trabajar en local).
+
+## Puesta en marcha en local
+
+```powershell
+npm install
+Copy-Item .dev.vars.example .dev.vars   # define API_TOKEN para la API local
+npm run db:migrate:local
+npm run dev
+```
+
+- Panel: <http://localhost:8787/admin>
+- Comprobación: <http://localhost:8787/>
+- Documentación de Cloudflare Access: ver más abajo (en local no hace falta).
+
+`.dev.vars` es local y no se versiona; contiene el `API_TOKEN` que usa la API. En producción se configura como secret.
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Levanta el Worker en local con D1 local. |
+| `npm run db:migrate:local` | Aplica las migraciones pendientes en la base local. |
+| `npm test` | Ejecuta las pruebas de Vitest. |
+| `npm run typecheck` | Comprueba TypeScript sin emitir. |
+| `npm run deploy` | Publica el Worker en Cloudflare. |
+| `npm run db:migrate:remote` | Aplica las migraciones en la base D1 remota. |
+
+## Flujo de trabajo del panel
+
+1. **Personas**: alta, edición, activación/desactivación y borrado. Solo se puede borrar a quien no tenga asignaciones; si las tiene, se ofrece desactivarla. Cada persona marca los roles que puede cubrir.
+2. **Fechas importantes**: asambleas (regional y las dos de circuito), visita del superintendente y conmemoración. La tabla muestra el efecto de cada una sobre su semana. Las asambleas de circuito duran un solo día y el formulario oculta la fecha de fin.
+3. **Generar ahora** (en «Rol del periodo») crea el siguiente periodo en **borrador**. El cron también lo hace solo dentro de la ventana configurada.
+4. **Calendario**: revisa las reuniones del borrador y permite quitar una reunión o excluir un rol de una reunión concreta.
+5. **Publicar**: el rol pasa a publicado y la API empieza a servirlo. La API solo devuelve el rol **publicado** más reciente.
+6. **Recalcular**: reconstruye el calendario y las asignaciones de un rol. En un rol publicado pide confirmación y reemplaza sus asignaciones y ajustes manuales.
+
+Los periodos se alinean con el inicio de año según `periodMonths`:
+
+- 4 meses: enero–abril, mayo–agosto, septiembre–diciembre.
+- 2 meses: enero–febrero, marzo–abril, etc.
+
+El siguiente periodo se calcula a partir del último rol guardado (o de la fecha actual si todavía no hay ninguno).
+
+## Base de datos
+
+Las migraciones viven en `migrations/`:
+
+- `0001_initial_schema.sql`: tablas, claves foráneas, índices y restricciones.
+- `0002_seed_data.sql`: roles, tipos de reunión, horarios y configuración inicial.
+
+Tablas principales: `people`, `roles`, `peopleRoles`, `meetingTypes`, `meetingTypeRoles`, `meetingSchedules`, `importantDates`, `rosters`, `meetings`, `meetingRoleExclusions`, `assignments`, `settings`.
+
+Convenciones:
+
+- Fechas en ISO `AAAA-MM-DD` y en UTC.
+- Día de la semana `1` = lunes … `7` = domingo.
+- `assignments.personId` nulo representa un rol requerido **sin candidato** (hueco «Sin asignar»).
+- `rosters.periodStart` es único; así el cron no duplica periodos.
+
+Configuración inicial en `settings`:
+
+| Clave | Valor inicial | Significado |
+|---|---|---|
+| `periodMonths` | `4` | Duración del periodo en meses (2 o 4). |
+| `generateLeadDays` | `14` | Días de antelación con los que el cron genera el siguiente periodo. |
+
+Para cambiarlos en remoto:
+
+```powershell
+npx wrangler d1 execute roster-app --remote --command "UPDATE settings SET value = '2' WHERE key = 'periodMonths';"
+npx wrangler d1 execute roster-app --remote --command "UPDATE settings SET value = '30' WHERE key = 'generateLeadDays';"
+```
+
+## Reglas del calendario y del generador
+
+- Las reuniones de entre semana son los **jueves**.
+- Las de fin de semana son los **sábados hasta el 2026-12-31** y los **domingos desde el 2027-01-01**.
+- **Asamblea regional**: la semana completa no tiene reuniones.
+- **Asamblea de circuito** (con el representante de la sucursal o con el superintendente de circuito): dura un solo día y la semana completa no tiene reuniones. Ambos tipos se comportan igual; solo cambia el nombre.
+- **Visita del superintendente**: la reunión de entre semana pasa al **martes** y se excluyen los lectores (`studyReader` y `articleReader`) en las reuniones de esa semana.
+- **Conmemoración**: se suspende una sola reunión de la semana: la de entre semana si la fecha cae de lunes a viernes; la de fin de semana si cae en sábado o domingo.
+- Una asamblea prevalece sobre la visita y la conmemoración; la visita y la conmemoración se combinan.
+- Nadie recibe dos asignaciones el mismo día; solo se asignan personas activas y habilitadas.
+- Se resuelven primero los roles con menos candidatos y se elige a quien lleve menos asignaciones de ese rol (contando el periodo anterior); en empate, a quien lleve más tiempo sin asignación.
+- Si un rol se queda sin candidatos ese día, se deja el hueco con `person: null`; nunca se repite a una persona.
+
+## API
+
+Todas las rutas de `/api/*` exigen `Authorization: Bearer <API_TOKEN>`.
+
+### `GET /api/assignments`
+
+Devuelve el rol publicado más reciente:
+
+```json
+{
+  "period": { "startDate": "2027-01-01", "endDate": "2027-04-30" },
+  "generatedAt": "2026-12-20T06:00:00Z",
+  "meetings": [
+    {
+      "date": "2027-01-07",
+      "type": "midweek",
+      "assignments": [
+        { "role": "entranceUsher", "person": { "id": 4, "name": "Nombre Apellido" } },
+        { "role": "studyReader", "person": null }
+      ]
+    }
+  ]
+}
+```
+
+- Los roles excluidos en una reunión no aparecen.
+- Un rol requerido sin candidato aparece con `person: null`.
+- `GET /api/assignments?personId=4` devuelve solo las asignaciones de esa persona.
+- Respuestas de error: `401` sin token, `404` si no hay rol publicado, `400` si `personId` no es válido.
+
+Ejemplo local:
+
+```powershell
+curl.exe -H "Authorization: Bearer local-dev-token" http://localhost:8787/api/assignments
+```
+
+## Cron
+
+`wrangler.toml` define el trigger mensual `0 6 1 * *`. El handler `scheduled()`:
+
+1. Calcula el siguiente periodo.
+2. Comprueba que no exista ya (idempotente).
+3. Comprueba que falten `generateLeadDays` días o menos para su inicio.
+4. Lo genera en **borrador**.
+
+Para probarlo en local:
+
+```powershell
+npm run dev
+# en otra terminal
+curl.exe http://localhost:8787/cdn-cgi/local/scheduled
+```
+
+Ejecutarlo dos veces no duplica el periodo. En producción, el cron se despliega junto con el Worker.
+
+## Pruebas
+
+```powershell
+npm test
+npm run typecheck
+```
+
+Incluyen, entre otras:
+
+- El generador no repite persona el mismo día, respeta permisos, equilibra el reparto, usa el historial y deja huecos en vez de repetir.
+- El calendario aplica asambleas, visitas (martes y sin lectores), conmemoraciones, y el cambio de sábado a domingo en 2027.
+
+## Despliegue en Cloudflare
+
+1. Inicia sesión:
+
+   ```powershell
+   npx wrangler login
+   ```
+
+2. Crea la base D1:
+
+   ```powershell
+   npx wrangler d1 create roster-app
+   ```
+
+3. Copia el `database_id` que devuelve el comando en `wrangler.toml`, sustituyendo el UUID de relleno.
+
+4. Aplica las migraciones:
+
+   ```powershell
+   npm run db:migrate:remote
+   ```
+
+5. Define el token de la API:
+
+   ```powershell
+   npx wrangler secret put API_TOKEN
+   ```
+
+6. Despliega:
+
+   ```powershell
+   npm run deploy
+   ```
+
+7. Configura Cloudflare Access para el panel:
+   - En el dashboard, entra en **Zero Trust → Access → Applications**.
+   - Añade una aplicación **Self-hosted**.
+   - Dominio: el del Worker (por ejemplo `roster-app.tu-subdominio.workers.dev`).
+   - Ruta: `admin` (protege `/admin` y todo lo que cuelga de él).
+   - Política: **Allow** con los correos o el dominio de las personas administradoras.
+
+   La API (`/api/*`) no se protege con Access: usa el Bearer token. Si se protege también con Access, la otra aplicación tendría que enviar además las credenciales de Access.
+
+8. El Cron Trigger se despliega con el Worker; no hay que configurar nada más en el dashboard.
+
+## Estructura
+
+```
+src/
+  index.ts                      entrada del Worker (fetch y scheduled)
+  Application.ts                composición de dependencias y rutas
+  controllers/                  PersonController, ImportantDateController,
+                                RosterController, AssignmentApiController
+  services/                     RosterGenerator, RosterScheduler,
+                                MeetingCalendarBuilder, RosterService,
+                                CalendarDates
+  repositories/                 PersonRepository, ImportantDateRepository,
+                                MeetingRepository, RosterRepository,
+                                SettingsRepository
+  models/                       interfaces de dominio
+  views/                        componentes JSX del panel
+  types/                        Env y DTO de la API
+migrations/                     SQL numerado
+test/                           pruebas Vitest
+public/                         hojas de estilo y htmx
+wrangler.toml
+```
+
+## Interfaz
+
+El panel usa una interfaz clara y sobria: fondo neutro, tarjetas blancas, tipografía del sistema (sin fuentes externas), un único acento azul y tablas con desplazamiento horizontal en pantallas estrechas. Se adapta a móvil apilando la cabecera y la navegación. La vista del rol conserva una hoja de impresión propia: en papel se ocultan la navegación, los formularios y los botones, y todo pasa a blanco y negro.
+
+## Notas de implementación
+
+- **Borrador y publicación manual**: el cron y «Generar ahora» crean borradores; la API solo sirve el publicado más reciente. El administrador publica desde la vista del rol.
+- **Cambios en fechas importantes**: al guardar o borrar una fecha se recalculan los borradores afectados. Si la fecha afecta a un rol publicado, se avisa en la lista y se ofrece una casilla para recalcular también los publicados (equivale a la confirmación). Los ajustes manuales se pierden al recalcular.
+- **Ajustes manuales**: quitar una reunión o excluir un rol se guarda en la base y no reasigna el resto de roles de esa reunión. Desde la vista del rol, pulsar el nombre de una persona abre la pantalla para cambiarla o dejar el hueco sin asignar; solo se admiten personas activas, habilitadas para el rol y sin otra asignación ese día.
+- **Historial de balanceo**: se usan las asignaciones del periodo inmediatamente anterior y la última fecha asignada de cada persona.
+- **Orden de presidentes y lectores**: `chairman` y después `articleReader` se asignan antes que el resto de roles, para que ningún otro puesto les quite el turno; dentro de cada puesto se mantiene el turno por balanceo y las excepciones manuales pueden alterarlo.
+- **Etiquetas de roles**: se guardan en la tabla `roles` y se pueden editar con SQL; el panel no incluye una pantalla de catálogo porque no estaba en el alcance.
+- **Seguridad del panel**: Cloudflare Access en `/admin/*`; el Worker no implementa login propio. No se añadieron tokens CSRF porque Access queda por delante del panel.

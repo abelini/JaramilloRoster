@@ -1,4 +1,4 @@
-import type { Person, PersonWithRoles } from "../models/Person";
+import type { Person, PersonSummary, PersonWithRoles } from "../models/Person";
 import type { Role } from "../models/Role";
 
 interface PersonWithRoleRow {
@@ -24,6 +24,15 @@ export class PersonRepository {
   /** Devuelve solo las personas activas con sus roles, para el generador. */
   public async listActiveWithRoles(): Promise<PersonWithRoles[]> {
     return this.queryWithRoles("WHERE p.active = 1");
+  }
+
+  /** Devuelve todas las personas con solo su identificador y nombre, para filtros. */
+  public async listSummaries(): Promise<PersonSummary[]> {
+    const result = await this.database
+      .prepare("SELECT id, name FROM people ORDER BY name COLLATE NOCASE")
+      .all<PersonSummary>();
+
+    return result.results;
   }
 
   /** Busca una persona por su identificador. */

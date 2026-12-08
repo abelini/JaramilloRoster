@@ -58,7 +58,7 @@ export class Application {
       personRepository,
       new AssignmentEditor(personRepository, meetingRepository),
     ).register(this.app);
-    new AssignmentApiController(rosterRepository, meetingRepository).register(this.app);
+    new AssignmentApiController(personRepository, rosterRepository, meetingRepository).register(this.app);
 
     this.app.notFound((context) => context.text("No encontrado.", 404));
     this.app.onError((error, context) => {

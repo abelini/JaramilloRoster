@@ -7,6 +7,9 @@ export interface Person {
   active: boolean;
 }
 
+/** Persona reducida a identificador y nombre, para listas y filtros. */
+export type PersonSummary = Pick<Person, "id" | "name">;
+
 /** Persona con los roles que tiene permitidos. */
 export interface PersonWithRoles extends Person {
   roles: Role[];

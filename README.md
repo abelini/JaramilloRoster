@@ -136,6 +136,16 @@ Ejemplo local:
 curl.exe http://localhost:8787/api/assignments
 ```
 
+### `GET /api/people`
+
+Devuelve todas las personas registradas (activas e inactivas) con solo su `id` y `name`, ordenadas por nombre. Sirve para construir el filtro por persona:
+
+```json
+[
+  { "id": 4, "name": "Nombre Apellido" }
+]
+```
+
 ## Cron
 
 `wrangler.toml` define el trigger mensual `0 6 1 * *`. El handler `scheduled()`:

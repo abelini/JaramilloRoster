@@ -131,6 +131,7 @@ El panel `/admin/*` no tiene autenticación en el código: se protege con una ap
 ```
 
 - `GET /api/assignments?personId=4`: solo las asignaciones de esa persona.
+- `GET /api/people`: todas las personas registradas con solo `id` y `name`, ordenadas por nombre. Sirve para construir el filtro por persona.
 - Un rol excluido para esa reunión **no aparece** en `assignments`; un rol requerido sin candidato aparece con `person: null`.
 
 ## Panel de administración (`/admin`)

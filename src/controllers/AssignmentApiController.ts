@@ -2,14 +2,16 @@ import type { Context } from "hono";
 import type { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { MeetingRepository } from "../repositories/MeetingRepository";
+import type { PersonRepository } from "../repositories/PersonRepository";
 import type { RosterRepository } from "../repositories/RosterRepository";
 import type { Env } from "../types/Env";
 import type { AssignmentsResponse, MeetingPayload } from "../types/AssignmentsResponse";
 
 /** Controlador de la API JSON pública de asignaciones. */
 export class AssignmentApiController {
-  /** Recibe los repositorios de roles y reuniones por inyección de dependencias. */
+  /** Recibe los repositorios de personas, roles y reuniones por inyección de dependencias. */
   public constructor(
+    private readonly people: PersonRepository,
     private readonly rosters: RosterRepository,
     private readonly meetings: MeetingRepository,
   ) {}
@@ -18,6 +20,13 @@ export class AssignmentApiController {
   public register(app: Hono<{ Bindings: Env }>): void {
     app.use("/api/*", cors());
     app.get("/api/assignments", (context) => this.getAssignments(context));
+    app.get("/api/people", (context) => this.getPeople(context));
+  }
+
+  /** Devuelve la lista de personas con solo su identificador y nombre. */
+  private async getPeople(context: Context<{ Bindings: Env }>): Promise<Response> {
+    const people = await this.people.listSummaries();
+    return context.json(people);
   }
 
   /** Devuelve el rol publicado más reciente, opcionalmente filtrado por persona. */

@@ -1,8 +1,27 @@
 /** Utilidades de fechas ISO (YYYY-MM-DD) interpretadas siempre en UTC. */
 export class CalendarDates {
-  /** Devuelve la fecha actual en formato ISO de solo fecha. */
+  /** Desfase fijo de la zona horaria de los usuarios respecto a UTC (UTC-7). */
+  private static readonly userOffsetMinutes = -420;
+
+  /** Devuelve la fecha de hoy en la zona de los usuarios, en formato ISO de solo fecha. */
   public static today(): string {
-    return CalendarDates.format(new Date());
+    return CalendarDates.shiftToUserZone(new Date()).slice(0, 10);
+  }
+
+  /** Formatea un timestamp ISO en la zona de los usuarios, por ejemplo "2026-12-08 12:40". */
+  public static formatTimestamp(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    const local = CalendarDates.shiftToUserZone(date);
+    return `${local.slice(0, 10)} ${local.slice(11, 16)}`;
+  }
+
+  /** Desplaza un instante al desfase de los usuarios y lo devuelve como ISO. */
+  private static shiftToUserZone(date: Date): string {
+    return new Date(date.getTime() + CalendarDates.userOffsetMinutes * 60_000).toISOString();
   }
 
   /** Convierte un Date a una fecha ISO de solo fecha. */

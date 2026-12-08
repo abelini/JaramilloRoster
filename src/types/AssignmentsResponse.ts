@@ -17,9 +17,17 @@ export interface MeetingPayload {
   assignments: AssignmentPayload[];
 }
 
+/** Referencia al siguiente rol publicado, con su URL relativa. */
+export interface NextRosterPayload {
+  id: number;
+  url: string;
+}
+
 /** Respuesta de `GET /api/assignments`. */
 export interface AssignmentsResponse {
+  id: number;
   period: { startDate: string; endDate: string };
   generatedAt: string;
+  next: NextRosterPayload | null;
   meetings: MeetingPayload[];
 }

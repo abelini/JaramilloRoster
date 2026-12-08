@@ -38,9 +38,9 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
               <Icon name={props.roster.status === "published" ? "check-circle" : "pause-circle"} class="mr-1" />
               {props.roster.status === "published" ? "Publicado" : "Borrador"}
             </span>
-            <span class="font-mono">Generado: {props.roster.createdAt}</span>
+            <span class="font-mono">Generado: {CalendarDates.formatTimestamp(props.roster.createdAt)}</span>
             {props.roster.publishedAt === null ? null : (
-              <span class="font-mono">Publicado: {props.roster.publishedAt}</span>
+              <span class="font-mono">Publicado: {CalendarDates.formatTimestamp(props.roster.publishedAt)}</span>
             )}
           </p>
         </div>

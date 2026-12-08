@@ -106,12 +106,14 @@ La API es pública: no exige autenticación y responde con CORS abierto a cualqu
 
 ### `GET /api/assignments`
 
-Devuelve el rol publicado más reciente:
+Sin parámetros devuelve el rol publicado que **cubre la fecha de hoy** en la zona de los usuarios (UTC-7); si ninguno la cubre, el publicado más reciente:
 
 ```json
 {
+  "id": 7,
   "period": { "startDate": "2027-01-01", "endDate": "2027-04-30" },
   "generatedAt": "2026-12-20T06:00:00Z",
+  "next": { "id": 9, "url": "/api/assignments?id=9" },
   "meetings": [
     {
       "date": "2027-01-07",
@@ -125,10 +127,14 @@ Devuelve el rol publicado más reciente:
 }
 ```
 
+- `id`: identificador del rol servido.
+- `next`: siguiente rol publicado (el `periodStart` inmediatamente posterior) con su URL relativa, o `null` si no hay. Permite saber, por ejemplo la última semana de abril, que el periodo de mayo ya está disponible.
+- `?id=7`: ese rol concreto. `404` si no existe o está en borrador.
+- `?startDate=2027-05-01`: rol publicado que empieza exactamente ese día. `?id` tiene prioridad sobre `startDate`.
+- `?personId=4`: solo las asignaciones de esa persona; se combina con los parámetros anteriores.
 - Los roles excluidos en una reunión no aparecen.
 - Un rol requerido sin candidato aparece con `person: null`.
-- `GET /api/assignments?personId=4` devuelve solo las asignaciones de esa persona.
-- Respuestas de error: `404` si no hay rol publicado, `400` si `personId` no es válido.
+- Respuestas de error: `400` si `id`, `startDate` o `personId` no son válidos; `404` si no hay rol publicado.
 
 Ejemplo local:
 
@@ -164,6 +170,14 @@ curl.exe http://localhost:8787/cdn-cgi/local/scheduled
 ```
 
 Ejecutarlo dos veces no duplica el periodo. En producción, el cron se despliega junto con el Worker.
+
+## Zona horaria
+
+Las fechas de calendario (`YYYY-MM-DD`) y los periodos no llevan zona horaria: se guardan y se devuelven tal cual.
+
+El «hoy» del sistema y los timestamps de generación y publicación se calculan con un desfase fijo de **UTC-7** (`-420` minutos, constante en `CalendarDates`). Así, el cron y la API usan el mismo día que ven los usuarios, y en el panel las fechas de generación y publicación aparecen en hora local sin sufijo. Si algún día cambia la zona, basta con ajustar esa constante: no hay horario de verano.
+
+El trigger del cron sigue en `0 6 1 * *` (06:00 UTC), que en UTC-7 son las 23:00 del día anterior.
 
 ## Pruebas
 

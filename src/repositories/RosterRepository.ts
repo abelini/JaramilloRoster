@@ -56,6 +56,54 @@ export class RosterRepository {
     return row === null ? null : this.mapRow(row);
   }
 
+  /** Devuelve un rol publicado por su identificador. */
+  public async findPublishedById(id: number): Promise<Roster | null> {
+    const row = await this.database
+      .prepare(
+        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE id = ? AND status = 'published'",
+      )
+      .bind(id)
+      .first<RosterRow>();
+
+    return row === null ? null : this.mapRow(row);
+  }
+
+  /** Devuelve el rol publicado que empieza exactamente en la fecha indicada. */
+  public async findPublishedByPeriodStart(periodStart: string): Promise<Roster | null> {
+    const row = await this.database
+      .prepare(
+        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE periodStart = ? AND status = 'published'",
+      )
+      .bind(periodStart)
+      .first<RosterRow>();
+
+    return row === null ? null : this.mapRow(row);
+  }
+
+  /** Devuelve el rol publicado cuyo periodo contiene la fecha indicada. */
+  public async findPublishedCovering(date: string): Promise<Roster | null> {
+    const row = await this.database
+      .prepare(
+        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE status = 'published' AND periodStart <= ? AND periodEnd >= ? ORDER BY periodStart DESC LIMIT 1",
+      )
+      .bind(date, date)
+      .first<RosterRow>();
+
+    return row === null ? null : this.mapRow(row);
+  }
+
+  /** Devuelve el siguiente rol publicado después del inicio indicado. */
+  public async findNextPublishedAfter(periodStart: string): Promise<Roster | null> {
+    const row = await this.database
+      .prepare(
+        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE status = 'published' AND periodStart > ? ORDER BY periodStart ASC LIMIT 1",
+      )
+      .bind(periodStart)
+      .first<RosterRow>();
+
+    return row === null ? null : this.mapRow(row);
+  }
+
   /** Busca un rol por la fecha de inicio de su periodo. */
   public async findByPeriodStart(periodStart: string): Promise<Roster | null> {
     const row = await this.database

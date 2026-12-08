@@ -104,6 +104,7 @@ Composición: si una semana tiene asamblea, esta prevalece sobre todo lo demás.
 - La duración del periodo es configurable (`periodMonths`, hoy 4; podría ser 2).
 - Los periodos se guardan con fecha de inicio y fin. `MeetingCalendarBuilder` construye el calendario con el día vigente de cada tipo según `meetingSchedules` y luego aplica las `importantDates`.
 - Cron Trigger mensual (`0 6 1 * *`): el handler `scheduled()` revisa si el **siguiente periodo** no existe y ya entró en la ventana de `generateLeadDays`; solo entonces lo genera. Debe ser **idempotente**: ejecutarse dos veces no duplica nada.
+- **Zona horaria**: las fechas de calendario no llevan zona; el «hoy» y los timestamps usan un desfase fijo de UTC-7 (`CalendarDates`). Si se cambia la zona, se ajusta esa constante y no hay horario de verano.
 
 ## API
 
@@ -111,12 +112,14 @@ Todas las rutas de `/api/*` son públicas: no piden autenticación y responden c
 
 El panel `/admin/*` no tiene autenticación en el código: se protege con una aplicación de Cloudflare Access en el dashboard, limitada al hostname configurado. El Worker no valida `Cf-Access-Jwt-Assertion`; en local (`wrangler dev`) el panel queda abierto.
 
-- `GET /api/assignments`: rol **publicado** más reciente, con este formato:
+- `GET /api/assignments`: sin parámetros devuelve el rol **publicado** que cubre la fecha de hoy (UTC-7) o, si ninguno la cubre, el publicado más reciente. Formato:
 
 ```json
 {
+  "id": 7,
   "period": { "startDate": "2027-01-01", "endDate": "2027-04-30" },
   "generatedAt": "2026-12-20T06:00:00Z",
+  "next": { "id": 9, "url": "/api/assignments?id=9" },
   "meetings": [
     {
       "date": "2027-01-07",
@@ -130,7 +133,7 @@ El panel `/admin/*` no tiene autenticación en el código: se protege con una ap
 }
 ```
 
-- `GET /api/assignments?personId=4`: solo las asignaciones de esa persona.
+- `next` es el siguiente rol publicado con su URL relativa, o `null` si no hay. `?id=7` sirve un rol concreto (solo publicado), `?startDate=2027-05-01` sirve el que empieza ese día y `?id` tiene prioridad; `?personId=4` filtra por persona y se combina con los anteriores. `400` si un parámetro no es válido, `404` si no hay rol publicado.
 - `GET /api/people`: todas las personas registradas con solo `id` y `name`, ordenadas por nombre. Sirve para construir el filtro por persona.
 - Un rol excluido para esa reunión **no aparece** en `assignments`; un rol requerido sin candidato aparece con `person: null`.
 

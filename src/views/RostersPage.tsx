@@ -75,8 +75,10 @@ export function RostersPage(props: RostersPageProps): HtmlEscapedString | Promis
                       {roster.status === "published" ? "Publicado" : "Borrador"}
                     </span>
                   </td>
-                  <td class="px-4 py-3 font-mono text-xs text-slate-500">{roster.createdAt}</td>
-                  <td class="px-4 py-3 font-mono text-xs text-slate-500">{roster.publishedAt ?? "—"}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-slate-500">{CalendarDates.formatTimestamp(roster.createdAt)}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-slate-500">
+                    {roster.publishedAt === null ? "—" : CalendarDates.formatTimestamp(roster.publishedAt)}
+                  </td>
                   <td class="px-4 py-3 print:hidden">
                     <div class="flex items-center justify-end gap-1">
                       <a

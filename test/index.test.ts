@@ -19,4 +19,13 @@ describe("Worker", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ name: "roster-app", status: "ok" });
   });
+
+  it("redirige al panel con o sin barra final", async () => {
+    for (const path of ["/admin", "/admin/"]) {
+      const response = await worker.fetch(new Request(`http://localhost${path}`), env, context);
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe("/admin/people");
+    }
+  });
 });

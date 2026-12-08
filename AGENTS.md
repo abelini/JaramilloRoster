@@ -104,6 +104,8 @@ Composición: si una semana tiene asamblea, esta prevalece sobre todo lo demás.
 
 Todas las rutas de `/api/*` exigen `Authorization: Bearer <API_TOKEN>`.
 
+El panel `/admin/*` no tiene autenticación en el código: se protege con una aplicación de Cloudflare Access en el dashboard, limitada al hostname configurado. El Worker no valida `Cf-Access-Jwt-Assertion`; en local (`wrangler dev`) el panel queda abierto.
+
 - `GET /api/assignments`: rol **publicado** más reciente, con este formato:
 
 ```json

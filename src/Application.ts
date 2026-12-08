@@ -39,7 +39,8 @@ export class Application {
       new RosterGenerator(),
     );
 
-    this.app = new Hono<{ Bindings: Env }>();
+    // Sin modo estricto: la barra final no cambia la ruta.
+    this.app = new Hono<{ Bindings: Env }>({ strict: false });
     this.app.get("/", (context) => context.json({ name: "roster-app", status: "ok" }));
     this.app.get("/admin", (context) => context.redirect("/admin/people"));
 

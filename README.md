@@ -23,7 +23,7 @@ npm run dev
 
 - Panel: <http://localhost:8787/admin>
 - Comprobación: <http://localhost:8787/>
-- Documentación de Cloudflare Access: ver más abajo (en local no hace falta).
+- Cloudflare Access: no actúa en local, así que el panel queda abierto en `wrangler dev`. La configuración para producción está en [Despliegue en Cloudflare](#despliegue-en-cloudflare).
 
 `.dev.vars` es local y no se versiona; contiene el `API_TOKEN` que usa la API. En producción se configura como secret.
 
@@ -198,14 +198,21 @@ Incluyen, entre otras:
    npm run deploy
    ```
 
-7. Configura Cloudflare Access para el panel:
-   - En el dashboard, entra en **Zero Trust → Access → Applications**.
-   - Añade una aplicación **Self-hosted**.
-   - Dominio: el del Worker (por ejemplo `roster-app.tu-subdominio.workers.dev`).
-   - Ruta: `admin` (protege `/admin` y todo lo que cuelga de él).
-   - Política: **Allow** con los correos o el dominio de las personas administradoras.
+7. Protege el panel con Cloudflare Access. Es la única autenticación del panel: el Worker no tiene login propio ni valida ningún token de sesión, así que esta configuración es obligatoria antes de dar la URL a nadie.
 
-   La API (`/api/*`) no se protege con Access: usa el Bearer token. Si se protege también con Access, la otra aplicación tendría que enviar además las credenciales de Access.
+   En el dashboard de Cloudflare:
+   - Entra en **Zero Trust → Access → Applications** y pulsa **Add an application**.
+   - Elige **Self-hosted**.
+   - **Application name**: por ejemplo `Roster App`.
+   - **Session duration**: el tiempo que quieras que dure la sesión (por ejemplo 24 horas).
+   - **Application domain**: el hostname real del Worker y la ruta `admin`. Por ejemplo, dominio `roster-app.tu-subdominio.workers.dev` y path `admin`. Eso protege `/admin` y todo lo que cuelga de él.
+   - En **Policies**, añade una con acción **Allow** e incluye en **Include** los correos de las personas administradoras o el dominio del email (por ejemplo `@tudominio.com`). Sin política que permita, nadie entra.
+   - En **Authentication**, deja al menos **One-time PIN** activo o conecta Google/otro proveedor. Con One-time PIN, cada administrador recibe un código en su correo y no hay contraseñas que gestionar.
+
+   Dos avisos importantes:
+
+   - **Dominio exacto**: Access solo protege el hostname que configures. Si el Worker responde además por otro dominio (por ejemplo el de un dominio personalizado que añadas después), hay que crear otra aplicación de Access para ese hostname o dejar de exponerlo. El código del Worker no comprueba nada por sí solo.
+   - **La API queda fuera**: `/api/*` no se protege con Access porque la consume otra aplicación sin navegador. Su seguridad es el Bearer token del paso 5. Si le pusieras Access, el cliente tendría que enviar además credenciales de servicio.
 
 8. El Cron Trigger se despliega con el Worker; no hay que configurar nada más en el dashboard.
 
@@ -244,4 +251,4 @@ El panel usa una interfaz clara y sobria: fondo neutro, tarjetas blancas, tipogr
 - **Historial de balanceo**: se usan las asignaciones del periodo inmediatamente anterior y la última fecha asignada de cada persona.
 - **Orden de presidentes y lectores**: `chairman` y después `articleReader` se asignan antes que el resto de roles, para que ningún otro puesto les quite el turno; dentro de cada puesto se mantiene el turno por balanceo y las excepciones manuales pueden alterarlo.
 - **Etiquetas de roles**: se guardan en la tabla `roles` y se pueden editar con SQL; el panel no incluye una pantalla de catálogo porque no estaba en el alcance.
-- **Seguridad del panel**: Cloudflare Access en `/admin/*`; el Worker no implementa login propio. No se añadieron tokens CSRF porque Access queda por delante del panel.
+- **Seguridad del panel**: Cloudflare Access en `/admin/*`; el Worker no implementa login propio ni valida la cabecera `Cf-Access-Jwt-Assertion`. La protección depende de la aplicación de Access del dashboard, que cubre solo el hostname configurado. No se añadieron tokens CSRF porque Access queda por delante del panel.

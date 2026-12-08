@@ -104,7 +104,7 @@ npx wrangler d1 execute roster-app --remote --command "UPDATE settings SET value
 
 ## API
 
-La API es pública: no exige autenticación y responde con CORS abierto a cualquier origen.
+La API es pública: no exige autenticación y responde con CORS abierto a cualquier origen. La especificación completa para consumidores externos (otros proyectos o un agente MCP) está en [`API.md`](API.md).
 
 ### `GET /api/assignments`
 

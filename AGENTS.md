@@ -135,6 +135,7 @@ El panel `/admin/*` no tiene autenticación en el código: se protege con una ap
 
 - `next` es el siguiente rol publicado con su URL relativa, o `null` si no hay. `?id=7` sirve un rol concreto (solo publicado), `?startDate=2027-05-01` sirve el que empieza ese día y `?id` tiene prioridad; `?personId=4` filtra por persona y se combina con los anteriores. `400` si un parámetro no es válido, `404` si no hay rol publicado.
 - `GET /api/people`: todas las personas registradas con solo `id` y `name`, ordenadas por nombre. Sirve para construir el filtro por persona.
+- La especificación completa de la API para consumidores externos está en `API.md` (raíz del repo); mantenerla sincronizada con `AssignmentApiController`.
 - Un rol excluido para esa reunión **no aparece** en `assignments`; un rol requerido sin candidato aparece con `person: null`.
 
 ## Panel de administración (`/admin`)

@@ -3,7 +3,7 @@ import type { HtmlEscapedString } from "hono/utils/html";
 import { Icon, type IconName } from "./Icon";
 
 /** Secciones de navegación del panel. */
-export type NavSection = "people" | "importantDates" | "calendar" | "rosters";
+export type NavSection = "people" | "importantDates" | "calendar" | "rosters" | "settings";
 
 /** Propiedades comunes de todas las páginas. */
 interface LayoutProps {
@@ -19,6 +19,7 @@ const navItems: Array<{ key: NavSection; label: string; href: string; icon: Icon
   { key: "importantDates", label: "Fechas importantes", href: "/admin/important-dates", icon: "calendar-month" },
   { key: "calendar", label: "Calendario", href: "/admin/calendar", icon: "calendar-check" },
   { key: "rosters", label: "Rol del periodo", href: "/admin/rosters", icon: "checklist" },
+  { key: "settings", label: "Configuración", href: "/admin/settings", icon: "list-bulleted" },
 ];
 
 /** Estructura HTML común del panel de administración. */

@@ -144,6 +144,24 @@ export class RosterRepository {
       .run();
   }
 
+  /**
+   * Elimina un rol junto con sus asignaciones, exclusiones y reuniones.
+   * El borrado es en cascada y en ese orden, así que no quedan asignaciones huérfanas
+   * aunque las claves foráneas estuvieran desactivadas.
+   */
+  public async delete(id: number): Promise<void> {
+    await this.database
+      .prepare("DELETE FROM assignments WHERE meetingId IN (SELECT id FROM meetings WHERE rosterId = ?)")
+      .bind(id)
+      .run();
+    await this.database
+      .prepare("DELETE FROM meetingRoleExclusions WHERE meetingId IN (SELECT id FROM meetings WHERE rosterId = ?)")
+      .bind(id)
+      .run();
+    await this.database.prepare("DELETE FROM meetings WHERE rosterId = ?").bind(id).run();
+    await this.database.prepare("DELETE FROM rosters WHERE id = ?").bind(id).run();
+  }
+
   /** Guarda el desfase de rotación del turno del presidente. */
   public async updateRotationOffset(id: number, rotationOffset: number): Promise<void> {
     await this.database

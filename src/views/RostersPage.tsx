@@ -93,6 +93,21 @@ export function RostersPage(props: RostersPageProps): HtmlEscapedString | Promis
                       >
                         <Icon name="calendar-month" /> Calendario
                       </a>
+                      <form
+                        method="post"
+                        action={`/admin/rosters/${roster.id}/delete`}
+                        onsubmit="return confirm('¿Eliminar este rol? Se borrarán también sus reuniones y asignaciones.');"
+                        class="inline-flex"
+                      >
+                        <button
+                          type="submit"
+                          title="Eliminar"
+                          aria-label="Eliminar"
+                          class="inline-flex items-center rounded-lg p-1.5 text-red-600 transition hover:bg-red-50"
+                        >
+                          <Icon name="trash" class="mr-0" />
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>

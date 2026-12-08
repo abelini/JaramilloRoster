@@ -43,15 +43,17 @@ No hay variables de entorno locales: la API es pública y D1 se configura en `wr
 
 1. **Personas**: alta, edición, activación/desactivación y borrado. Solo se puede borrar a quien no tenga asignaciones; si las tiene, se ofrece desactivarla. Cada persona marca los roles que puede cubrir.
 2. **Fechas importantes**: asambleas (regional y las dos de circuito), visita del superintendente y conmemoración. La tabla muestra el efecto de cada una sobre su semana. Las asambleas de circuito y la conmemoración duran un solo día y el formulario oculta la fecha de fin.
-3. **Generar ahora** (en «Rol del periodo») crea el siguiente periodo en **borrador**. El cron también lo hace solo dentro de la ventana configurada.
+3. **Generar ahora** (en «Rol del periodo») crea el siguiente periodo en **borrador**. El cron también lo hace solo dentro de la ventana configurada. Desde la lista de roles se puede **eliminar** un rol: el borrado es en cascada (asignaciones, exclusiones de roles, reuniones y el propio rol), así que no quedan asignaciones huérfanas.
 4. **Calendario**: revisa las reuniones del borrador y permite quitar una reunión o excluir un rol de una reunión concreta.
 5. **Publicar**: el rol pasa a publicado y la API empieza a servirlo. La API solo devuelve el rol **publicado** más reciente.
 6. **Recalcular**: reconstruye el calendario y las asignaciones de un rol. En un rol publicado pide confirmación y reemplaza sus asignaciones y ajustes manuales.
 7. **Rotar presidente**: avanza una reunión el turno del presidente y reconstruye el rol. Sirve para que el primer presidente del periodo no repita el del cierre del periodo anterior. El desfase queda guardado en el rol, así que un recálculo posterior conserva el orden elegido.
+8. **Configuración**: elige la duración del periodo (2, 3 o 4 meses) y los días de antelación del cron. Solo afecta a los periodos que se generen a partir de entonces; los roles ya creados conservan sus fechas.
 
 Los periodos se alinean con el inicio de año según `periodMonths`:
 
 - 4 meses: enero–abril, mayo–agosto, septiembre–diciembre.
+- 3 meses: enero–marzo, abril–junio, julio–septiembre, octubre–diciembre.
 - 2 meses: enero–febrero, marzo–abril, etc.
 
 El siguiente periodo se calcula a partir del último rol guardado (o de la fecha actual si todavía no hay ninguno).
@@ -77,10 +79,10 @@ Configuración inicial en `settings`:
 
 | Clave | Valor inicial | Significado |
 |---|---|---|
-| `periodMonths` | `4` | Duración del periodo en meses (2 o 4). |
+| `periodMonths` | `4` | Duración del periodo en meses (2, 3 o 4). |
 | `generateLeadDays` | `14` | Días de antelación con los que el cron genera el siguiente periodo. |
 
-Para cambiarlos en remoto:
+Para cambiarlos se usa la pantalla **Configuración** del panel (`/admin/settings`), que hace un upsert de la clave. También se pueden modificar en remoto con SQL:
 
 ```powershell
 npx wrangler d1 execute roster-app --remote --command "UPDATE settings SET value = '2' WHERE key = 'periodMonths';"
@@ -246,7 +248,8 @@ src/
   index.ts                      entrada del Worker (fetch y scheduled)
   Application.ts                composición de dependencias y rutas
   controllers/                  PersonController, ImportantDateController,
-                                RosterController, AssignmentApiController
+                                RosterController, AssignmentApiController,
+                                SettingsController
   services/                     RosterGenerator, RosterScheduler,
                                 MeetingCalendarBuilder, RosterService,
                                 CalendarDates
@@ -268,7 +271,7 @@ El panel usa **Tailwind CSS v4**: los estilos se escriben como utilidades en el 
 
 Los iconos vienen de la fuente local **jw-icons** (`public/jw-icons.woff`, copiada de `assets/jw-icons.woff`), servida por el Worker sin CDN. Los códigos Unicode usados están en `src/views/Icon.tsx`; si necesitas un glifo nuevo, inspecciona la fuente y añádelo a ese mapa. El tema sigue el preview claro de `DESIGN.md`: fondo `#f8fafc`, tarjetas blancas y acento azul `#2563eb`. Todas las tablas del panel comparten la cabecera resaltada en azul con texto blanco. En el rol, la primera columna es una celda con fondo completo de color: `#a43d3b` con `meeting-workbook-stack` para la reunión de entre semana y `rgb(19, 141, 165)` con `watchtower` para la de fin de semana. Las reuniones suspendidas se muestran en gris y cambian de icono según la causa: `arena` para asamblea regional, `assembly-hall` para asamblea de circuito y `wine-bread--fill` para conmemoración.
 
-La vista del rol conserva una hoja de impresión propia: en papel se ocultan la navegación, los formularios y los botones, y la tabla pasa a blanco y negro.
+La vista del rol tiene una hoja de impresión propia pensada para una sola página Letter vertical: oculta la navegación, los formularios, los botones y los metadatos, y sustituye el título por un encabezado centrado con el programa, la congregación (`congregationName`) y el periodo en palabras («enero a abril de 2027»). La tabla pasa a 7.5 pt con celdas holgadas y una primera columna con el mes en vertical (solo en papel); las fechas se recortan a «Jue 7» al mismo tamaño que el resto de la tabla, y las tres primeras columnas se agrupan bajo un encabezado centrado «Reunión» (`colspan=3`). Los bordes de la tabla son finos (0.25 pt) en un azul suave (`#7c93bd`, más ligero que el fondo de la cabecera `#1e40af`) para que la cuadrícula no pese en el PDF; los iconos de reunión se imprimen a 12 pt para que se distingan, y el color del día se conserva con `print-color-adjust: exact`. El `@page` usa 10 mm de margen y, como respaldo, `main` lleva relleno propio: en el diálogo de impresión hay que dejar los márgenes en «Predeterminado», porque «Ninguno» anula el CSS.
 
 `public/styles.css` se versiona para que el despliegue no dependa de compilar en el servidor. Si editas clases o `tailwind.css`, vuelve a ejecutar `npm run css:build` antes de desplegar (o deja `npm run dev`, que ya lo hace solo).
 

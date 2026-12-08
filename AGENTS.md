@@ -39,7 +39,7 @@ Aplicación web mínima sobre Cloudflare que guarda personas con permisos por ro
 ```
 src/
   index.ts                  arranque de Hono y export de scheduled()
-  controllers/              PersonController, ImportantDateController, RosterController, AssignmentApiController
+  controllers/              PersonController, ImportantDateController, RosterController, AssignmentApiController, SettingsController
   services/                 RosterGenerator, RosterScheduler, MeetingCalendarBuilder, AssignmentEditor
   repositories/             PersonRepository, ImportantDateRepository, MeetingRepository, RosterRepository, SettingsRepository
   models/                   interfaces de dominio
@@ -66,7 +66,7 @@ Tablas (nombres de columnas en camelCase):
 - `meetings(id, rosterId, date UNIQUE, meetingTypeId)`
 - `meetingRoleExclusions(meetingId, roleId)`: roles que **no se necesitan** en una reunión concreta (por ejemplo, un día sin lectura). Esos puestos quedan sin asignar a propósito.
 - `assignments(id, meetingId, roleId, personId, UNIQUE(meetingId, roleId))`
-- `settings(key, value)`: entre otras, `periodMonths` (2 o 4) y `generateLeadDays`.
+- `settings(key, value)`: entre otras, `periodMonths` (2, 3 o 4) y `generateLeadDays`. Se editan desde **Configuración** (`/admin/settings`), que hace upsert de cada clave.
 
 Datos iniciales:
 
@@ -101,7 +101,7 @@ Composición: si una semana tiene asamblea, esta prevalece sobre todo lo demás.
 
 ## Generación de periodos
 
-- La duración del periodo es configurable (`periodMonths`, hoy 4; podría ser 2).
+- La duración del periodo es configurable (`periodMonths`: 2, 3 o 4; hoy 4).
 - Los periodos se guardan con fecha de inicio y fin. `MeetingCalendarBuilder` construye el calendario con el día vigente de cada tipo según `meetingSchedules` y luego aplica las `importantDates`.
 - Cron Trigger mensual (`0 6 1 * *`): el handler `scheduled()` revisa si el **siguiente periodo** no existe y ya entró en la ventana de `generateLeadDays`; solo entonces lo genera. Debe ser **idempotente**: ejecutarse dos veces no duplica nada.
 - **Zona horaria**: las fechas de calendario no llevan zona; el «hoy» y los timestamps usan un desfase fijo de UTC-7 (`CalendarDates`). Si se cambia la zona, se ajusta esa constante y no hay horario de verano.
@@ -144,8 +144,9 @@ Todas las tablas del panel comparten una cabecera resaltada en azul `#2563eb` co
 - **Personas**: listar, crear, editar, desactivar y borrar (solo si no tiene asignaciones; si las tiene, ofrecer desactivar). Cada persona tiene casillas con los roles que puede cubrir.
 - **Fechas importantes**: alta, edición y baja de asambleas, visita y conmemoración, mostrando el efecto de cada una (por ejemplo, "Semana del 23 al 29 de nov: sin reuniones").
 - **Calendario**: ver las reuniones resultantes del periodo y hacer ajustes manuales puntuales (quitar una reunión o excluir un rol). Cambiar una fecha importante recalcula el borrador; sobre un rol publicado pide confirmación.
-- **Rol del periodo**: ver el rol generado como tabla (columnas = roles, filas = fechas, igual que el PDF actual), con vista imprimible. La primera columna muestra el icono del tipo de reunión sobre un fondo de color (libro sobre `#a43d3b` para entre semana, atalaya sobre `rgb(19, 141, 165)` para fin de semana) y la segunda la fecha corta. Las semanas sin reunión o suspendidas aparecen como filas vacías con el icono atenuado, para que no parezca que se saltaron; si la suspensión viene de una fecha importante, el icono cambia según la causa: `arena` para asamblea regional, `assembly-hall` para asamblea de circuito y `wine-bread--fill` para conmemoración. Pulsando el nombre de una persona se cambia quién cubre el puesto (o se deja sin asignar); solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
+- **Rol del periodo**: ver el rol generado como tabla (columnas = roles, filas = fechas, igual que el PDF actual), con vista imprimible en una sola página Letter vertical: la impresión oculta navegación, botones y metadatos, muestra un encabezado centrado («Programa de acomodadores, lectores y presidentes», «Congregación …», y el periodo en palabras), añade una primera columna con el mes en vertical, recorta la fecha a «Jue 7» y conserva los colores de la cabecera y del día. En pantalla se mantienen el título con el periodo en palabras, la fecha completa («Jue 7 ene») y sin columna de mes. La primera columna muestra el icono del tipo de reunión sobre un fondo de color (libro sobre `#a43d3b` para entre semana, atalaya sobre `rgb(19, 141, 165)` para fin de semana) y la segunda la fecha corta. Las semanas sin reunión o suspendidas aparecen como filas vacías con el icono atenuado, para que no parezca que se saltaron; si la suspensión viene de una fecha importante, el icono cambia según la causa: `arena` para asamblea regional, `assembly-hall` para asamblea de circuito y `wine-bread--fill` para conmemoración. En la lista de roles, la acción de eliminar borra el rol en cascada (asignaciones, exclusiones, reuniones y el propio rol), sin dejar asignaciones huérfanas. Pulsando el nombre de una persona se cambia quién cubre el puesto (o se deja sin asignar); solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
 - **Generar ahora**: botón para generar un periodo manualmente.
+- **Configuración**: elegir la duración del periodo (2, 3 o 4 meses), los días de antelación del cron y el nombre de la congregación que encabeza el rol impreso. Solo afecta a los periodos futuros.
 
 ## Decisiones abiertas (preguntar antes de implementar)
 

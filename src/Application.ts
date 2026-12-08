@@ -3,6 +3,7 @@ import { AssignmentApiController } from "./controllers/AssignmentApiController";
 import { ImportantDateController } from "./controllers/ImportantDateController";
 import { PersonController } from "./controllers/PersonController";
 import { RosterController } from "./controllers/RosterController";
+import { SettingsController } from "./controllers/SettingsController";
 import { ImportantDateRepository } from "./repositories/ImportantDateRepository";
 import { MeetingRepository } from "./repositories/MeetingRepository";
 import { PersonRepository } from "./repositories/PersonRepository";
@@ -57,8 +58,10 @@ export class Application {
       meetingRepository,
       personRepository,
       new AssignmentEditor(personRepository, meetingRepository),
+      settingsRepository,
     ).register(this.app);
     new AssignmentApiController(personRepository, rosterRepository, meetingRepository).register(this.app);
+    new SettingsController(settingsRepository).register(this.app);
 
     this.app.notFound((context) => context.text("No encontrado.", 404));
     this.app.onError((error, context) => {

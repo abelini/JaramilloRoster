@@ -28,8 +28,6 @@
   --color-midweek: #a43d3b;
   --color-weekend: rgb(19, 141, 165);
 
-  --text-lg: 1.6rem;
-
   --radius-card: 1rem;
 }
 
@@ -52,6 +50,7 @@
 }
 
 @layer components {
+
   /* Glifo de la fuente local jw-icons. */
   .icon {
     font-family: "jw-icons";
@@ -63,55 +62,182 @@
   }
 }
 
-/* Hoja imprimible del rol: table en blanco y negro, sin controles. */
+/* Encabezado y columna del mes: solo aparecen en el papel. */
+.print-header,
+.month-column,
+.print-group-header {
+  display: none;
+}
+
+/* Hoja imprimible del rol: una sola página, con margen y los colores de la tabla. */
 @media print {
   @page {
-    margin: 12mm;
+    size: letter portrait;
+    margin: 10mm;
   }
 
+  html,
   body {
     background: #ffffff;
     color: #000000;
-    font-size: 11pt;
   }
 
+  body {
+    min-height: 0 !important;
+    font-size: 9pt;
+  }
+
+  /* Margen interno de respaldo si el diálogo de impresión usa «Ninguno». */
   main {
     max-width: none !important;
-    padding: 0 !important;
+    padding: 4mm !important;
+  }
+
+  /* El encabezado impreso sustituye al título de pantalla. */
+  .roster-heading {
+    display: none !important;
+  }
+
+  .print-header {
+    display: block;
+    margin: 0 0 12pt;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .print-header-title {
+    margin: 0;
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .print-header-congregation {
+    margin: 1px 0 0;
+    font-size: 9.5pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .print-header-period {
+    margin: 12pt 0 0;
+    font-size: 9pt;
+    text-transform: uppercase;
   }
 
   .roster-table {
+    width: 100%;
     min-width: 0;
+    border: 0.25pt solid #7c93bd;
+    font-size: 7.5pt;
+    line-height: 1.3;
+  }
+
+  /* Encabezado de grupo que cubre mes, tipo de reunión y fecha. */
+  .roster-table thead .print-group-header {
+    display: table-cell;
+    text-align: center;
+  }
+
+  /* Repite la cabecera si el rol llegara a ocupar más de una página. */
+  .roster-table thead {
+    display: table-header-group;
+  }
+
+  .roster-table tr {
+    break-inside: avoid;
   }
 
   .roster-table th,
   .roster-table td {
     position: static !important;
-    border: 1px solid #999999;
+    border: 0.25pt solid #7c93bd;
     background: #ffffff !important;
     box-shadow: none !important;
     color: #000000;
-    padding: 4px 6px;
+    padding: 3pt 4pt;
+    text-align: left;
   }
 
+  /* Borde perimetral en el mismo azul suave que el resto de la cuadrícula. */
+  .roster-table tbody tr:first-child td {
+    border-top-color: #7c93bd;
+  }
+
+  .roster-table tbody tr:last-child td {
+    border-bottom-color: #7c93bd;
+  }
+
+  .roster-table th:first-child,
+  .roster-table td:first-child {
+    border-left-color: #7c93bd;
+  }
+
+  .roster-table th:last-child,
+  .roster-table td:last-child {
+    border-right-color: #7c93bd;
+  }
+
+  /* La cabecera y el color del día se conservan al guardar en PDF. */
   .roster-table thead th {
-    background: #eeeeee !important;
+    background: #1e40af !important;
+    border-color: #1e40af;
+    color: #ffffff !important;
+    font-size: 7pt;
+    letter-spacing: 0.03em;
+    padding: 5pt 3.5pt;
+    text-align: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  /* Evita que las cabeceras azules se impriman con texto blanco sobre blanco. */
-  thead th {
-    background: #eeeeee !important;
-    color: #000000 !important;
-    box-shadow: none !important;
+  /* Columna del mes con el texto en vertical, agrupando las filas del mes. */
+  .roster-table .month-column {
+    display: table-cell;
+    width: 6mm;
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    vertical-align: middle;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .roster-table .month-column span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .roster-table .meeting-type-cell {
+    text-align: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .roster-table .meeting-type-cell .icon {
+    font-size: 12pt !important;
+    line-height: 1 !important;
+  }
+
+  /* Rojo de entre semana y azul de fin de semana, sin atenuarlos al imprimir. */
+  .roster-table td.meeting-type-cell.bg-midweek {
+    background: var(--color-midweek) !important;
+    color: #ffffff !important;
+  }
+
+  .roster-table td.meeting-type-cell.bg-weekend {
+    background: var(--color-weekend) !important;
+    color: #ffffff !important;
   }
 
   .roster-table a {
     color: #000000;
     text-decoration: none;
-  }
-
-  .meeting-type-cell {
-    background: #ffffff !important;
-    color: #000000 !important;
   }
 }

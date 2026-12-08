@@ -4,6 +4,7 @@ import type { AssignmentEditData } from "../models/AssignmentEdit";
 import type { MeetingRepository } from "../repositories/MeetingRepository";
 import type { PersonRepository } from "../repositories/PersonRepository";
 import type { RosterRepository } from "../repositories/RosterRepository";
+import type { SettingsRepository } from "../repositories/SettingsRepository";
 import type { RosterService } from "../services/RosterService";
 import type { AssignmentEditor } from "../services/AssignmentEditor";
 import type { Env } from "../types/Env";
@@ -23,6 +24,7 @@ export class RosterController {
     private readonly meetings: MeetingRepository,
     private readonly people: PersonRepository,
     private readonly assignmentEditor: AssignmentEditor,
+    private readonly settings: SettingsRepository,
   ) {}
 
   /** Registra las rutas de roles y calendario en la aplicación. */
@@ -33,6 +35,7 @@ export class RosterController {
     app.post("/admin/rosters/:id/publish", (context) => this.publish(context));
     app.post("/admin/rosters/:id/recalculate", (context) => this.recalculate(context));
     app.post("/admin/rosters/:id/rotate-chairman", (context) => this.rotateChairman(context));
+    app.post("/admin/rosters/:id/delete", (context) => this.deleteRoster(context));
     app.get("/admin/rosters/:rosterId/assignments/:assignmentId/edit", (context) =>
       this.renderAssignmentEdit(context),
     );
@@ -77,9 +80,10 @@ export class RosterController {
       return context.text("Rol no encontrado.", 404);
     }
 
-    const [rows, roles] = await Promise.all([
+    const [rows, roles, settings] = await Promise.all([
       this.rosterService.listTableRows(roster),
       this.people.listRoles(),
+      this.settings.get(),
     ]);
 
     return context.html(
@@ -87,6 +91,7 @@ export class RosterController {
         roster,
         rows,
         roles,
+        congregationName: settings.congregationName,
         message: context.req.query("message") ?? null,
         error: null,
       }),
@@ -136,6 +141,18 @@ export class RosterController {
       `/admin/rosters/${id}?message=${encodeURIComponent("Turno del presidente rotado una reunión.")}`,
       303,
     );
+  }
+
+  /** Elimina un rol en cascada: asignaciones, exclusiones, reuniones y el propio rol. */
+  private async deleteRoster(context: Context<{ Bindings: Env }>): Promise<Response> {
+    const id = Number(context.req.param("id"));
+    const roster = await this.rosters.findById(id);
+    if (roster === null) {
+      return context.text("Rol no encontrado.", 404);
+    }
+
+    await this.rosters.delete(id);
+    return context.redirect("/admin/rosters?message=Rol%20eliminado.", 303);
   }
 
   /** Muestra la pantalla para cambiar la persona de una asignación. */

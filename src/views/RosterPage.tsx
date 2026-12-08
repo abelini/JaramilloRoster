@@ -11,23 +11,49 @@ interface RosterPageProps {
   roster: Roster;
   rows: RosterTableRow[];
   roles: Role[];
+  congregationName: string;
   message?: string | null;
   error?: string | null;
 }
 
+/** Agrupa las filas del rol por mes, conservando su orden. */
+function groupRowsByMonth(rows: RosterTableRow[]): Array<{ key: string; label: string; rows: RosterTableRow[] }> {
+  const groups: Array<{ key: string; label: string; rows: RosterTableRow[] }> = [];
+
+  for (const row of rows) {
+    const key = row.date.slice(0, 7);
+    const current = groups[groups.length - 1];
+    if (current !== undefined && current.key === key) {
+      current.rows.push(row);
+      continue;
+    }
+
+    groups.push({ key, label: CalendarDates.formatMonthName(row.date).toUpperCase(), rows: [row] });
+  }
+
+  return groups;
+}
+
 /** Página imprimible del rol con columnas de roles y filas de fechas. */
 export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<HtmlEscapedString> {
+  const periodLabel = CalendarDates.formatPeriodLabel(props.roster.periodStart, props.roster.periodEnd);
+  const monthGroups = groupRowsByMonth(props.rows);
+
   return (
     <Layout title="Rol del periodo" active="rosters" message={props.message} error={props.error}>
-      <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div class="print-header">
+        <p class="print-header-title">Programa de acomodadores, lectores y presidentes</p>
+        <p class="print-header-congregation">Congregación {props.congregationName}</p>
+        <p class="print-header-period print:hidden">{periodLabel}</p>
+      </div>
+
+      <div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:mb-1">
         <div>
-          <h2 class="flex items-center text-2xl font-semibold tracking-tight text-slate-900">
-            <Icon name="checklist" class="mr-3 text-brand-700" /> Rol del{" "}
-            <span class="ml-1 font-mono text-xl">{props.roster.periodStart}</span>
-            <span class="mx-1 text-slate-400">al</span>
-            <span class="font-mono text-xl">{props.roster.periodEnd}</span>
+          <h2 class="roster-heading flex items-center text-2xl font-semibold tracking-tight text-slate-900">
+            <Icon name="checklist" class="mr-3 text-brand-700" /> Rol de{" "}
+            <span class="ml-1">{periodLabel}</span>
           </h2>
-          <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+          <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 print:hidden">
             <span
               class={
                 props.roster.status === "published"
@@ -105,67 +131,80 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
           <table class="roster-table w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-brand-800 bg-brand-700 text-left text-xs font-semibold tracking-wider text-white uppercase">
-                <th class="sticky left-0 z-10 bg-brand-700 px-3 py-3 text-center whitespace-nowrap">Día</th>
-                <th class="px-4 py-3 whitespace-nowrap">Fecha</th>
+                <th class="print-group-header" colspan={3}>
+                  Reunión
+                </th>
+                <th class="sticky left-0 z-10 bg-brand-700 px-3 py-3 text-center whitespace-nowrap print:hidden">
+                  Día
+                </th>
+                <th class="px-4 py-3 whitespace-nowrap print:hidden">Fecha</th>
                 {props.roles.map((role) => (
                   <th class="px-4 py-3 whitespace-nowrap">{role.shortLabel || role.label}</th>
                 ))}
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              {props.rows.map((row) => {
-                const assignmentsByRole = new Map(
-                  row.assignments.map((assignment) => [assignment.roleId, assignment]),
-                );
+              {monthGroups.map((group) =>
+                group.rows.map((row, rowIndex) => {
+                  const assignmentsByRole = new Map(
+                    row.assignments.map((assignment) => [assignment.roleId, assignment]),
+                  );
 
-                return (
-                  <tr class="group transition-colors hover:bg-slate-50/70">
-                    <MeetingTypeCell
-                      code={row.meetingTypeCode}
-                      label={row.meetingTypeLabel}
-                      muted={row.suspended}
-                      suspension={row.suspension}
-                    />
-                    <td
-                      class="bg-white px-4 py-3 font-mono text-xs font-medium whitespace-nowrap text-slate-700 group-hover:bg-slate-50 print:bg-white"
-                      title={CalendarDates.formatLong(row.date)}
-                    >
-                      {CalendarDates.formatShort(row.date)}
-                    </td>
-                    {props.roles.map((role) => {
-                      if (row.suspended) {
-                        return <td class="px-4 py-3 text-slate-300">—</td>;
-                      }
-
-                      const assignment = assignmentsByRole.get(role.id);
-                      if (assignment === undefined || row.excludedRoleIds.includes(role.id)) {
-                        return <td class="px-4 py-3 text-slate-300">—</td>;
-                      }
-
-                      const editHref = `/admin/rosters/${props.roster.id}/assignments/${assignment.id}/edit`;
-                      return assignment.personId === null ? (
-                        <td class="px-4 py-3">
-                          <a
-                            href={editHref}
-                            class="font-semibold text-red-600 underline decoration-red-300 decoration-dotted underline-offset-2 transition hover:text-red-700 hover:decoration-red-600"
-                          >
-                            Sin asignar
-                          </a>
+                  return (
+                    <tr class="group transition-colors hover:bg-slate-50/70">
+                      {rowIndex === 0 ? (
+                        <td rowspan={group.rows.length} class="month-column">
+                          <span>{group.label}</span>
                         </td>
-                      ) : (
-                        <td class="px-4 py-3">
-                          <a
-                            href={editHref}
-                            class="text-slate-900 underline decoration-slate-300 decoration-dotted underline-offset-2 transition hover:text-brand-700 hover:decoration-brand-600"
-                          >
-                            {assignment.personName}
-                          </a>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
+                      ) : null}
+                      <MeetingTypeCell
+                        code={row.meetingTypeCode}
+                        label={row.meetingTypeLabel}
+                        muted={row.suspended}
+                        suspension={row.suspension}
+                      />
+                      <td
+                        class="bg-white px-4 py-3 font-medium whitespace-nowrap text-slate-700 group-hover:bg-slate-50 print:bg-white"
+                        title={CalendarDates.formatLong(row.date)}
+                      >
+                        <span class="print:hidden">{CalendarDates.formatShort(row.date)}</span>
+                        <span class="hidden print:inline">{CalendarDates.formatDayShort(row.date)}</span>
+                      </td>
+                      {props.roles.map((role) => {
+                        if (row.suspended) {
+                          return <td class="px-4 py-3 text-slate-300">—</td>;
+                        }
+
+                        const assignment = assignmentsByRole.get(role.id);
+                        if (assignment === undefined || row.excludedRoleIds.includes(role.id)) {
+                          return <td class="px-4 py-3 text-slate-300">—</td>;
+                        }
+
+                        const editHref = `/admin/rosters/${props.roster.id}/assignments/${assignment.id}/edit`;
+                        return assignment.personId === null ? (
+                          <td class="px-4 py-3">
+                            <a
+                              href={editHref}
+                              class="font-semibold text-red-600 underline decoration-red-300 decoration-dotted underline-offset-2 transition hover:text-red-700 hover:decoration-red-600"
+                            >
+                              Sin asignar
+                            </a>
+                          </td>
+                        ) : (
+                          <td class="px-4 py-3">
+                            <a
+                              href={editHref}
+                              class="text-slate-900 underline decoration-slate-300 decoration-dotted underline-offset-2 transition hover:text-brand-700 hover:decoration-brand-600"
+                            >
+                              {assignment.personName}
+                            </a>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                }),
+              )}
             </tbody>
           </table>
         </div>

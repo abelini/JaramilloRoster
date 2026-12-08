@@ -49,7 +49,7 @@ export function MeetingTypeCell(props: MeetingTypeCellProps): HtmlEscapedString 
 
   return (
     <td class={`meeting-type-cell sticky left-0 z-10 border-transparent px-3 py-2 text-center ${color}`} title={label}>
-      <span class="icon text-lg" aria-hidden="true">
+      <span class="icon text-[1.6rem]" aria-hidden="true">
         {glyph}
       </span>
       <span class="sr-only">{label}</span>

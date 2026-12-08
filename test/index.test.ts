@@ -230,3 +230,168 @@ describe("API de asignaciones", () => {
     expect(response.status).toBe(404);
   });
 });
+
+interface FakeSetting {
+  key: string;
+  value: string;
+}
+
+interface FakeStatement {
+  bind: (...values: unknown[]) => FakeStatement;
+  all: () => Promise<{ results: FakeSetting[] }>;
+  run: () => Promise<{ meta: Record<string, unknown> }>;
+}
+
+/** Base D1 falsa que guarda los ajustes en memoria. */
+const createSettingsDatabase = (): { db: D1Database; saved: Map<string, string> } => {
+  const saved = new Map<string, string>([
+    ["periodMonths", "4"],
+    ["generateLeadDays", "14"],
+    ["congregationName", "Jaramillo"],
+  ]);
+
+  const createStatement = (sql: string, values: unknown[] = []): FakeStatement => ({
+    bind: (...next: unknown[]) => createStatement(sql, next),
+    all: async () => ({ results: [...saved].map(([key, value]) => ({ key, value })) }),
+    run: async () => {
+      if (sql.startsWith("INSERT INTO settings")) {
+        saved.set(String(values[0]), String(values[1]));
+      }
+      return { meta: {} };
+    },
+  });
+
+  return {
+    db: {
+      prepare: (sql: string) => createStatement(sql),
+    } as unknown as D1Database,
+    saved,
+  };
+};
+
+const postSettings = async (body: string, db: D1Database): Promise<Response> =>
+  worker.fetch(
+    new Request("http://localhost/admin/settings", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+    }),
+    { DB: db },
+    context,
+  );
+
+describe("Configuración", () => {
+  it("muestra la página con los ajustes actuales", async () => {
+    const { db } = createSettingsDatabase();
+    const response = await worker.fetch(new Request("http://localhost/admin/settings"), { DB: db }, context);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain("Configuración");
+    expect(html).toContain('name="periodMonths"');
+    expect(html).toContain('value="14"');
+  });
+
+  it("guarda la duración, los días de antelación y la congregación", async () => {
+    const { db, saved } = createSettingsDatabase();
+    const response = await postSettings("periodMonths=2&generateLeadDays=21&congregationName=Jaramillo Norte", db);
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("/admin/settings?message=Configuraci%C3%B3n%20guardada.");
+    expect(saved.get("periodMonths")).toBe("2");
+    expect(saved.get("generateLeadDays")).toBe("21");
+    expect(saved.get("congregationName")).toBe("Jaramillo Norte");
+  });
+
+  it("guarda una duración de 3 meses", async () => {
+    const { db, saved } = createSettingsDatabase();
+    const response = await postSettings("periodMonths=3&generateLeadDays=14&congregationName=Jaramillo", db);
+
+    expect(response.status).toBe(303);
+    expect(saved.get("periodMonths")).toBe("3");
+  });
+
+  it("rechaza una duración que no sea 2, 3 o 4", async () => {
+    const { db, saved } = createSettingsDatabase();
+    const response = await postSettings("periodMonths=5&generateLeadDays=14&congregationName=Jaramillo", db);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain("Elige una duración de 2, 3 o 4 meses.");
+    expect(saved.get("periodMonths")).toBe("4");
+  });
+
+  it("rechaza unos días de antelación negativos", async () => {
+    const { db, saved } = createSettingsDatabase();
+    const response = await postSettings("periodMonths=2&generateLeadDays=-1&congregationName=Jaramillo", db);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain("Los días de antelación deben ser un número entero igual o mayor que cero.");
+    expect(saved.get("generateLeadDays")).toBe("14");
+  });
+});
+
+/** Base D1 falsa que registra las sentencias ejecutadas al eliminar un rol. */
+const createDeletingDatabase = (): { db: D1Database; queries: string[] } => {
+  const queries: string[] = [];
+
+  const createStatement = (sql: string, values: unknown[] = []) => ({
+    bind: (...next: unknown[]) => createStatement(sql, next),
+    first: async () =>
+      sql.includes("FROM rosters") && values[0] === 5
+        ? {
+            id: 5,
+            periodStart: "2027-01-01",
+            periodEnd: "2027-04-30",
+            status: "published",
+            createdAt: "2026-12-08T19:40:24.000Z",
+            publishedAt: "2026-12-08T20:00:00.000Z",
+            rotationOffset: 0,
+          }
+        : null,
+    run: async () => {
+      queries.push(sql);
+      return { meta: {} };
+    },
+  });
+
+  return {
+    db: {
+      prepare: (sql: string) => createStatement(sql),
+    } as unknown as D1Database,
+    queries,
+  };
+};
+
+describe("Eliminar rol", () => {
+  it("borra asignaciones, exclusiones, reuniones y el rol en ese orden", async () => {
+    const { db, queries } = createDeletingDatabase();
+    const response = await worker.fetch(
+      new Request("http://localhost/admin/rosters/5/delete", { method: "POST" }),
+      { DB: db },
+      context,
+    );
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("/admin/rosters?message=Rol%20eliminado.");
+    expect(queries.map((sql) => sql.split(" ")[2])).toEqual([
+      "assignments",
+      "meetingRoleExclusions",
+      "meetings",
+      "rosters",
+    ]);
+  });
+
+  it("responde 404 y no borra nada si el rol no existe", async () => {
+    const { db, queries } = createDeletingDatabase();
+    const response = await worker.fetch(
+      new Request("http://localhost/admin/rosters/999/delete", { method: "POST" }),
+      { DB: db },
+      context,
+    );
+
+    expect(response.status).toBe(404);
+    expect(queries).toEqual([]);
+  });
+});

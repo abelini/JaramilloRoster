@@ -85,10 +85,10 @@ export class CalendarDates {
   }
 
   /**
-   * Primer día alineado al inicio de periodo (enero, mayo, septiembre con 4 meses).
-   * Si la fecha ya cae en un mes alineado, devuelve el día 1 de ese mismo mes.
+   * Primer día alineado al inicio de periodo (enero, abril, julio y octubre con 3 meses;
+   * enero, mayo y septiembre con 4). Si la fecha ya cae en un mes alineado, devuelve el día 1 de ese mismo mes.
    */
-  public static alignedMonthStart(value: string, periodMonths: 2 | 4): string {
+  public static alignedMonthStart(value: string, periodMonths: 2 | 3 | 4): string {
     const date = CalendarDates.parse(value);
     const remainder = date.getUTCMonth() % periodMonths;
     const offset = remainder === 0 ? 0 : periodMonths - remainder;
@@ -121,6 +121,49 @@ export class CalendarDates {
     }).format(CalendarDates.parse(value));
     const compact = formatted.replace(",", "");
     return compact.charAt(0).toUpperCase() + compact.slice(1);
+  }
+
+  /** Formatea el día de la semana y el número, por ejemplo "Jue 7". */
+  public static formatDayShort(value: string): string {
+    const formatted = new Intl.DateTimeFormat("es-ES", {
+      weekday: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }).format(CalendarDates.parse(value));
+    const compact = formatted.replace(",", "");
+    return compact.charAt(0).toUpperCase() + compact.slice(1);
+  }
+
+  /** Devuelve el nombre del mes de una fecha, por ejemplo "mayo". */
+  public static formatMonthName(value: string): string {
+    return new Intl.DateTimeFormat("es-ES", { month: "long", timeZone: "UTC" }).format(
+      CalendarDates.parse(value),
+    );
+  }
+
+  /**
+   * Describe un periodo en palabras, por ejemplo "mayo y junio de 2027",
+   * "mayo a agosto de 2027" o "diciembre de 2026 a enero de 2027".
+   */
+  public static formatPeriodLabel(startDate: string, endDate: string): string {
+    const start = CalendarDates.parse(startDate);
+    const end = CalendarDates.parse(endDate);
+    const startMonth = CalendarDates.formatMonthName(startDate);
+    const endMonth = CalendarDates.formatMonthName(endDate);
+    const startYear = start.getUTCFullYear();
+    const endYear = end.getUTCFullYear();
+
+    if (startYear !== endYear) {
+      return `${startMonth} de ${startYear} a ${endMonth} de ${endYear}`;
+    }
+
+    if (startMonth === endMonth) {
+      return `${startMonth} de ${startYear}`;
+    }
+
+    const monthCount = end.getUTCMonth() - start.getUTCMonth() + 1;
+    const separator = monthCount === 2 ? " y " : " a ";
+    return `${startMonth}${separator}${endMonth} de ${startYear}`;
   }
 
   /** Formatea la semana de una fecha, por ejemplo "Semana del 23 al 29 de nov". */

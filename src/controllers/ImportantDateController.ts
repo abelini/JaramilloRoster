@@ -174,7 +174,7 @@ export class ImportantDateController {
       return { error: "La fecha debe tener el formato AAAA-MM-DD." };
     }
 
-    // Las asambleas de circuito duran un solo día: se ignora cualquier fecha de fin enviada.
+    // Los tipos de un solo día (asambleas de circuito y conmemoración) ignoran la fecha de fin enviada.
     const rawEndDate = readString(form, "endDate");
     const endDate = ImportantDateRules.isSingleDay(type) ? startDate : rawEndDate;
     if (endDate === "") {

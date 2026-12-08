@@ -12,8 +12,9 @@ interface ImportantDateFormProps {
 }
 
 /** Alterna la fecha de fin según el tipo elegido. */
+const singleDayTypes = importantDateTypes.filter((type) => ImportantDateRules.isSingleDay(type));
 const toggleEndDateScript =
-  "var singleDay = this.value === 'circuitAssemblyWithBranch' || this.value === 'circuitAssemblyWithOverseer';" +
+  `var singleDay = ${JSON.stringify(singleDayTypes)}.indexOf(this.value) !== -1;` +
   "document.getElementById('importantDateEndDate').hidden = singleDay;" +
   "document.getElementById('importantDateEndDateInput').disabled = singleDay;";
 

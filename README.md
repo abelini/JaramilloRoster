@@ -41,7 +41,7 @@ npm run dev
 ## Flujo de trabajo del panel
 
 1. **Personas**: alta, edición, activación/desactivación y borrado. Solo se puede borrar a quien no tenga asignaciones; si las tiene, se ofrece desactivarla. Cada persona marca los roles que puede cubrir.
-2. **Fechas importantes**: asambleas (regional y las dos de circuito), visita del superintendente y conmemoración. La tabla muestra el efecto de cada una sobre su semana. Las asambleas de circuito duran un solo día y el formulario oculta la fecha de fin.
+2. **Fechas importantes**: asambleas (regional y las dos de circuito), visita del superintendente y conmemoración. La tabla muestra el efecto de cada una sobre su semana. Las asambleas de circuito y la conmemoración duran un solo día y el formulario oculta la fecha de fin.
 3. **Generar ahora** (en «Rol del periodo») crea el siguiente periodo en **borrador**. El cron también lo hace solo dentro de la ventana configurada.
 4. **Calendario**: revisa las reuniones del borrador y permite quitar una reunión o excluir un rol de una reunión concreta.
 5. **Publicar**: el rol pasa a publicado y la API empieza a servirlo. La API solo devuelve el rol **publicado** más reciente.

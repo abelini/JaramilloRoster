@@ -83,7 +83,7 @@ Datos iniciales:
 
 ## Fechas importantes y su efecto
 
-El administrador las registra en el panel con tipo, fecha de inicio, fecha de fin (igual a la de inicio si dura un día) y nota. Una **semana** va de lunes a domingo, y el efecto aplica a toda semana que toque el rango. **Las asambleas de circuito duran siempre un solo día**: el formulario no muestra fecha de fin y la base de datos exige `endDate = startDate`. La asamblea regional y la visita del superintendente sí admiten rango.
+El administrador las registra en el panel con tipo, fecha de inicio, fecha de fin (igual a la de inicio si dura un día) y nota. Una **semana** va de lunes a domingo, y el efecto aplica a toda semana que toque el rango. **Las asambleas de circuito y la conmemoración duran siempre un solo día**: el formulario no muestra fecha de fin y la base de datos exige `endDate = startDate`. La asamblea regional y la visita del superintendente sí admiten rango.
 
 | Tipo | Efecto |
 |---|---|

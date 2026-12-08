@@ -11,12 +11,19 @@ export class ImportantDateRules {
     );
   }
 
-  /** Indica si el tipo dura un solo día y, por tanto, no admite rango. */
+  /**
+   * Indica si el tipo dura un solo día y, por tanto, no admite rango:
+   * las asambleas de circuito y la conmemoración.
+   */
   public static isSingleDay(type: ImportantDateType): boolean {
-    return type === "circuitAssemblyWithBranch" || type === "circuitAssemblyWithOverseer";
+    return (
+      type === "circuitAssemblyWithBranch" ||
+      type === "circuitAssemblyWithOverseer" ||
+      type === "memorial"
+    );
   }
 
-  /** Ajusta el rango: las asambleas de circuito usan el día de inicio como fecha de fin. */
+  /** Ajusta el rango: los tipos de un solo día usan la fecha de inicio como fecha de fin. */
   public static normalizeRange(
     type: ImportantDateType,
     startDate: string,

@@ -16,7 +16,7 @@ interface MeetingTypeCellProps {
 const suspensionGlyphs: Record<MeetingSuspension, IconName> = {
   regionalAssembly: "arena",
   circuitAssembly: "assembly-hall",
-  memorial: "wine-bread--fill",
+  memorial: "wine-bread",
 };
 
 const suspensionLabels: Record<MeetingSuspension, string> = {

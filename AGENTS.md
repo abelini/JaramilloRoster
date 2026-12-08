@@ -20,7 +20,7 @@ Aplicación web mínima sobre Cloudflare que guarda personas con permisos por ro
 | Panel de admin | HTML renderizado en servidor (Hono JSX) + htmx, sin SPA |
 | Estilos | Tailwind CSS v4 compilado a `public/styles.css`; iconos de la fuente local `jw-icons` (`public/jw-icons.woff`) |
 | Autenticación del panel | Cloudflare Access sobre `/admin/*` (se configura en el dashboard, sin login propio) |
-| Autenticación de la API | Bearer token guardado como secret (`API_TOKEN`) |
+| Autenticación de la API | Pública: sin token, con CORS abierto a cualquier origen |
 | Tarea programada | Cron Trigger → handler `scheduled()` |
 | Pruebas | Vitest |
 
@@ -45,7 +45,7 @@ src/
   models/                   interfaces de dominio
   views/                    componentes JSX del panel
   styles/tailwind.css       hoja fuente de Tailwind (tokens y reglas de impresión)
-  types/Env.ts              bindings (DB, API_TOKEN)
+  types/Env.ts              bindings (DB)
 migrations/                 SQL numerado
 test/                       pruebas Vitest
 public/                     assets servidos por el Worker (styles.css compilado, htmx)
@@ -107,7 +107,7 @@ Composición: si una semana tiene asamblea, esta prevalece sobre todo lo demás.
 
 ## API
 
-Todas las rutas de `/api/*` exigen `Authorization: Bearer <API_TOKEN>`.
+Todas las rutas de `/api/*` son públicas: no piden autenticación y responden con CORS abierto a cualquier origen.
 
 El panel `/admin/*` no tiene autenticación en el código: se protege con una aplicación de Cloudflare Access en el dashboard, limitada al hostname configurado. El Worker no valida `Cf-Access-Jwt-Assertion`; en local (`wrangler dev`) el panel queda abierto.
 
@@ -148,8 +148,7 @@ Todas las tablas del panel comparten una cabecera resaltada en azul `#2563eb` co
 1. **Borrador con aprobación**: la propuesta es que el cron genere en `draft` y el administrador revise, edite y publique; la API solo sirve `published`. Confirmar antes de la fase 4.
 2. **Disponibilidad**: fechas en que una persona no puede (el generador las respetaría).
 3. **Intercambios** entre personas después de publicado el rol: el cambio manual de quién cubre un puesto ya está implementado; falta el intercambio de dos personas en una sola operación.
-4. **Token por persona** en la API en lugar de uno general.
-5. **Avisos** (Telegram o WhatsApp) antes de cada asignación.
+4. **Avisos** (Telegram o WhatsApp) antes de cada asignación.
 
 ## Plan de fases
 
@@ -161,10 +160,10 @@ Todas las tablas del panel comparten una cabecera resaltada en azul `#2563eb` co
    - *Aceptación*: pruebas que verifican que nadie repite el mismo día, que se respetan permisos y exclusiones, que el reparto queda equilibrado y que un rol sin candidatos devuelve hueco en vez de repetir.
 4. **Fechas importantes, calendario y persistencia**: `ImportantDateRepository`, `MeetingCalendarBuilder`, repositorios de reuniones y rosters, pantallas de fechas importantes, calendario y rol, flujo de borrador/publicado según la decisión 1.
    - *Aceptación*: pruebas del `MeetingCalendarBuilder` que verifican que una semana de asamblea no genera reuniones, que la semana de visita mueve la reunión de entre semana al martes y excluye ambos lectores, que la conmemoración entre semana suspende el jueves y en fin de semana suspende el domingo, que antes de 2027 la reunión de fin de semana cae en sábado y desde 2027 en domingo. Generar un periodo desde el panel y verlo como tabla imprimible.
-5. **API y cron**: `AssignmentApiController`, autenticación por token, `RosterScheduler` y `scheduled()`.
+5. **API y cron**: `AssignmentApiController` público con CORS, `RosterScheduler` y `scheduled()`.
    - *Aceptación*: `GET /api/assignments` devuelve el JSON del ejemplo; ejecutar el cron dos veces no duplica periodos (probar con `wrangler dev --test-scheduled`).
-6. **Despliegue**: instrucciones para crear la base D1, definir el secret, configurar Cloudflare Access y desplegar, en un `README.md`.
+6. **Despliegue**: instrucciones para crear la base D1, configurar Cloudflare Access y desplegar, en un `README.md`.
 
 ## Fuera de alcance por ahora
 
-Notificaciones, intercambios dobles, disponibilidad y tokens por persona, mientras sigan como decisiones abiertas.
+Notificaciones, intercambios dobles y disponibilidad, mientras sigan como decisiones abiertas.

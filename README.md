@@ -16,7 +16,6 @@ Aplicación web sobre Cloudflare Workers que guarda personas con permisos por ro
 
 ```powershell
 npm install
-Copy-Item .dev.vars.example .dev.vars   # define API_TOKEN para la API local
 npm run db:migrate:local
 npm run dev
 ```
@@ -25,7 +24,7 @@ npm run dev
 - Comprobación: <http://localhost:8787/>
 - Cloudflare Access: no actúa en local, así que el panel queda abierto en `wrangler dev`. La configuración para producción está en [Despliegue en Cloudflare](#despliegue-en-cloudflare).
 
-`.dev.vars` es local y no se versiona; contiene el `API_TOKEN` que usa la API. En producción se configura como secret.
+No hay variables de entorno locales: la API es pública y D1 se configura en `wrangler.toml`.
 
 ### Comandos
 
@@ -103,7 +102,7 @@ npx wrangler d1 execute roster-app --remote --command "UPDATE settings SET value
 
 ## API
 
-Todas las rutas de `/api/*` exigen `Authorization: Bearer <API_TOKEN>`.
+La API es pública: no exige autenticación y responde con CORS abierto a cualquier origen.
 
 ### `GET /api/assignments`
 
@@ -129,12 +128,12 @@ Devuelve el rol publicado más reciente:
 - Los roles excluidos en una reunión no aparecen.
 - Un rol requerido sin candidato aparece con `person: null`.
 - `GET /api/assignments?personId=4` devuelve solo las asignaciones de esa persona.
-- Respuestas de error: `401` sin token, `404` si no hay rol publicado, `400` si `personId` no es válido.
+- Respuestas de error: `404` si no hay rol publicado, `400` si `personId` no es válido.
 
 Ejemplo local:
 
 ```powershell
-curl.exe -H "Authorization: Bearer local-dev-token" http://localhost:8787/api/assignments
+curl.exe http://localhost:8787/api/assignments
 ```
 
 ## Cron
@@ -190,13 +189,7 @@ Incluyen, entre otras:
    npm run db:migrate:remote
    ```
 
-5. Define el token de la API:
-
-   ```powershell
-   npx wrangler secret put API_TOKEN
-   ```
-
-6. Despliega:
+5. Despliega:
 
    ```powershell
    npm run deploy
@@ -218,7 +211,7 @@ Incluyen, entre otras:
    Dos avisos importantes:
 
    - **Dominio exacto**: Access solo protege el hostname que configures. Si el Worker responde además por otro dominio (por ejemplo el de un dominio personalizado que añadas después), hay que crear otra aplicación de Access para ese hostname o dejar de exponerlo. El código del Worker no comprueba nada por sí solo.
-   - **La API queda fuera**: `/api/*` no se protege con Access porque la consume otra aplicación sin navegador. Su seguridad es el Bearer token del paso 5. Si le pusieras Access, el cliente tendría que enviar además credenciales de servicio.
+   - **La API queda fuera**: `/api/*` es pública, sin token y con CORS abierto, porque la consume otra aplicación. No la protejas con Access; si lo hicieras, el cliente necesitaría credenciales de servicio.
 
 8. El Cron Trigger se despliega con el Worker; no hay que configurar nada más en el dashboard.
 

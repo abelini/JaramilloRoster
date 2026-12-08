@@ -4,7 +4,6 @@ import type { Env } from "../src/types/Env";
 
 const env: Env = {
   DB: {} as D1Database,
-  API_TOKEN: "test-token",
 };
 
 const context: ExecutionContext = {

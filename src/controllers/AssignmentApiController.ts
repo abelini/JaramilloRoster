@@ -1,11 +1,12 @@
 import type { Context } from "hono";
 import type { Hono } from "hono";
+import { cors } from "hono/cors";
 import type { MeetingRepository } from "../repositories/MeetingRepository";
 import type { RosterRepository } from "../repositories/RosterRepository";
 import type { Env } from "../types/Env";
 import type { AssignmentsResponse, MeetingPayload } from "../types/AssignmentsResponse";
 
-/** Controlador de la API JSON de asignaciones, protegida por token Bearer. */
+/** Controlador de la API JSON pública de asignaciones. */
 export class AssignmentApiController {
   /** Recibe los repositorios de roles y reuniones por inyección de dependencias. */
   public constructor(
@@ -13,19 +14,9 @@ export class AssignmentApiController {
     private readonly meetings: MeetingRepository,
   ) {}
 
-  /** Registra la autenticación y la ruta de asignaciones. */
+  /** Registra la API abierta, sin autenticación y con CORS para cualquier origen. */
   public register(app: Hono<{ Bindings: Env }>): void {
-    app.use("/api/*", async (context, next) => {
-      const authorization = context.req.header("Authorization");
-      const token = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
-
-      if (token === null || token !== context.env.API_TOKEN) {
-        return context.json({ error: "No autorizado." }, 401);
-      }
-
-      await next();
-    });
-
+    app.use("/api/*", cors());
     app.get("/api/assignments", (context) => this.getAssignments(context));
   }
 

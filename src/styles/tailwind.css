@@ -24,6 +24,12 @@
   --color-brand-800: #155e75;
   --color-brand-900: #164e63;
 
+  /* Colores de la primera columna del rol: entre semana y fin de semana. */
+  --color-midweek: #a43d3b;
+  --color-weekend: rgb(19, 141, 165);
+
+  --text-lg: 1.6rem;
+
   --radius-card: 1rem;
 }
 

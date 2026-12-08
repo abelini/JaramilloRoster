@@ -21,8 +21,8 @@ export function MeetingTypeCell(props: MeetingTypeCellProps): HtmlEscapedString 
     props.muted === true
       ? "bg-slate-200 text-slate-500"
       : isMidweek
-        ? "bg-brand-700 text-white"
-        : "bg-indigo-700 text-white";
+        ? "bg-midweek text-white"
+        : "bg-weekend text-white";
 
   return (
     <td class={`meeting-type-cell sticky left-0 z-10 border-transparent px-3 py-2 text-center ${color}`} title={props.label}>

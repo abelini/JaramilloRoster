@@ -9,6 +9,7 @@ interface RosterRow {
   status: string;
   createdAt: string;
   publishedAt: string | null;
+  rotationOffset: number;
 }
 
 /** Acceso a los roles de asignaciones y a su contenido. */
@@ -19,7 +20,7 @@ export class RosterRepository {
   /** Devuelve todos los roles ordenados del periodo más reciente al más antiguo. */
   public async list(): Promise<Roster[]> {
     const result = await this.database
-      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt FROM rosters ORDER BY periodStart DESC")
+      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters ORDER BY periodStart DESC")
       .all<RosterRow>();
 
     return result.results.map((row) => this.mapRow(row));
@@ -28,7 +29,7 @@ export class RosterRepository {
   /** Busca un rol por su identificador. */
   public async findById(id: number): Promise<Roster | null> {
     const row = await this.database
-      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt FROM rosters WHERE id = ?")
+      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE id = ?")
       .bind(id)
       .first<RosterRow>();
 
@@ -38,7 +39,7 @@ export class RosterRepository {
   /** Devuelve el rol más reciente, publicado o no. */
   public async findLatest(): Promise<Roster | null> {
     const row = await this.database
-      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt FROM rosters ORDER BY periodStart DESC LIMIT 1")
+      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters ORDER BY periodStart DESC LIMIT 1")
       .first<RosterRow>();
 
     return row === null ? null : this.mapRow(row);
@@ -48,7 +49,7 @@ export class RosterRepository {
   public async findLatestPublished(): Promise<Roster | null> {
     const row = await this.database
       .prepare(
-        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt FROM rosters WHERE status = 'published' ORDER BY periodStart DESC LIMIT 1",
+        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE status = 'published' ORDER BY periodStart DESC LIMIT 1",
       )
       .first<RosterRow>();
 
@@ -58,7 +59,7 @@ export class RosterRepository {
   /** Busca un rol por la fecha de inicio de su periodo. */
   public async findByPeriodStart(periodStart: string): Promise<Roster | null> {
     const row = await this.database
-      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt FROM rosters WHERE periodStart = ?")
+      .prepare("SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE periodStart = ?")
       .bind(periodStart)
       .first<RosterRow>();
 
@@ -69,7 +70,7 @@ export class RosterRepository {
   public async listOverlapping(startDate: string, endDate: string): Promise<Roster[]> {
     const result = await this.database
       .prepare(
-        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt FROM rosters WHERE periodStart <= ? AND periodEnd >= ? ORDER BY periodStart DESC",
+        "SELECT id, periodStart, periodEnd, status, createdAt, publishedAt, rotationOffset FROM rosters WHERE periodStart <= ? AND periodEnd >= ? ORDER BY periodStart DESC",
       )
       .bind(endDate, startDate)
       .all<RosterRow>();
@@ -92,6 +93,14 @@ export class RosterRepository {
     await this.database
       .prepare("UPDATE rosters SET status = ?, publishedAt = ? WHERE id = ?")
       .bind(status, publishedAt, id)
+      .run();
+  }
+
+  /** Guarda el desfase de rotación del turno del presidente. */
+  public async updateRotationOffset(id: number, rotationOffset: number): Promise<void> {
+    await this.database
+      .prepare("UPDATE rosters SET rotationOffset = ? WHERE id = ?")
+      .bind(rotationOffset, id)
       .run();
   }
 
@@ -149,6 +158,7 @@ export class RosterRepository {
       status: row.status === "published" ? "published" : "draft",
       createdAt: row.createdAt,
       publishedAt: row.publishedAt,
+      rotationOffset: row.rotationOffset,
     };
   }
 }

@@ -31,11 +31,13 @@ npm run dev
 
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | Levanta el Worker en local con D1 local. |
+| `npm run dev` | Compila Tailwind en modo vigilancia y levanta el Worker en local con D1 local. |
+| `npm run css:build` | Compila `src/styles/tailwind.css` en `public/styles.css` (minificado). |
+| `npm run css:watch` | Recompila el CSS al guardar, sin levantar el Worker. |
 | `npm run db:migrate:local` | Aplica las migraciones pendientes en la base local. |
 | `npm test` | Ejecuta las pruebas de Vitest. |
 | `npm run typecheck` | Comprueba TypeScript sin emitir. |
-| `npm run deploy` | Publica el Worker en Cloudflare. |
+| `npm run deploy` | Compila el CSS y publica el Worker en Cloudflare. |
 | `npm run db:migrate:remote` | Aplica las migraciones en la base D1 remota. |
 
 ## Flujo de trabajo del panel
@@ -46,6 +48,7 @@ npm run dev
 4. **Calendario**: revisa las reuniones del borrador y permite quitar una reunión o excluir un rol de una reunión concreta.
 5. **Publicar**: el rol pasa a publicado y la API empieza a servirlo. La API solo devuelve el rol **publicado** más reciente.
 6. **Recalcular**: reconstruye el calendario y las asignaciones de un rol. En un rol publicado pide confirmación y reemplaza sus asignaciones y ajustes manuales.
+7. **Rotar presidente**: avanza una reunión el turno del presidente y reconstruye el rol. Sirve para que el primer presidente del periodo no repita el del cierre del periodo anterior. El desfase queda guardado en el rol, así que un recálculo posterior conserva el orden elegido.
 
 Los periodos se alinean con el inicio de año según `periodMonths`:
 
@@ -69,6 +72,7 @@ Convenciones:
 - Día de la semana `1` = lunes … `7` = domingo.
 - `assignments.personId` nulo representa un rol requerido **sin candidato** (hueco «Sin asignar»).
 - `rosters.periodStart` es único; así el cron no duplica periodos.
+- `rosters.rotationOffset` guarda cuántas reuniones se ha rotado el turno del presidente.
 
 Configuración inicial en `settings`:
 
@@ -198,6 +202,8 @@ Incluyen, entre otras:
    npm run deploy
    ```
 
+   Si despliegas con **Workers Builds** desde GitHub, configura el comando de compilación como `npm run css:build` para que Tailwind regenere la hoja antes de publicar. El CSS compilado también está versionado, así que un despliegue sin ese paso usa la última versión subida.
+
 7. Protege el panel con Cloudflare Access. Es la única autenticación del panel: el Worker no tiene login propio ni valida ningún token de sesión, así que esta configuración es obligatoria antes de dar la URL a nadie.
 
    En el dashboard de Cloudflare:
@@ -241,7 +247,13 @@ wrangler.toml
 
 ## Interfaz
 
-El panel usa una interfaz clara y sobria: fondo neutro, tarjetas blancas, tipografía del sistema (sin fuentes externas), un único acento azul y tablas con desplazamiento horizontal en pantallas estrechas. Se adapta a móvil apilando la cabecera y la navegación. La vista del rol conserva una hoja de impresión propia: en papel se ocultan la navegación, los formularios y los botones, y todo pasa a blanco y negro.
+El panel usa **Tailwind CSS v4**: los estilos se escriben como utilidades en el JSX y Tailwind compila un único `public/styles.css` que el Worker sirve como asset. La hoja fuente es `src/styles/tailwind.css`, con los tokens de color y tipografía en `@theme`, la tipografía Inter y JetBrains Mono para fechas, y las reglas de impresión.
+
+Los iconos vienen del kit de Font Awesome `a75f96ae3d`, cargado desde su CDN; el kit solo responde a los dominios autorizados en la cuenta de Font Awesome, así que `localhost` debe estar en esa lista para verlos en desarrollo.
+
+La vista del rol conserva una hoja de impresión propia: en papel se ocultan la navegación, los formularios y los botones, y la tabla pasa a blanco y negro.
+
+`public/styles.css` se versiona para que el despliegue no dependa de compilar en el servidor. Si editas clases o `tailwind.css`, vuelve a ejecutar `npm run css:build` antes de desplegar (o deja `npm run dev`, que ya lo hace solo).
 
 ## Notas de implementación
 

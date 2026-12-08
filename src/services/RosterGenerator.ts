@@ -31,6 +31,11 @@ export class RosterGenerator {
       });
     }
 
+    const rotation = input.rotation;
+    const rotationCycle =
+      rotation === undefined ? [] : this.buildRotationCycle(people, rotation.roleId);
+    let rotationSlot = 0;
+
     const assignments: GeneratedAssignment[] = [];
     const unassigned: GeneratedAssignment[] = [];
     const meetings = [...input.meetings].sort((a, b) => a.date.localeCompare(b.date));
@@ -41,16 +46,28 @@ export class RosterGenerator {
       const roleIds = this.sortRolesByCandidates(meeting.requiredRoleIds, people, rolePriority);
 
       for (const roleId of roleIds) {
-        const candidates = [...people.values()]
-          .filter(
-            (person) =>
-              person.roleIds.includes(roleId) &&
-              !usedPersonIds.has(person.id) &&
-              !datesByPerson.get(person.id)?.has(meeting.date),
-          )
-          .sort((first, second) => this.compareCandidates(first, second, roleId));
+        let chosen: PersonState | undefined;
+        if (rotation !== undefined && roleId === rotation.roleId) {
+          chosen = this.pickRotationCandidate(
+            people,
+            rotationCycle,
+            rotationSlot + rotation.offset,
+            usedPersonIds,
+            meeting.date,
+            datesByPerson,
+          );
+          rotationSlot += 1;
+        } else {
+          chosen = [...people.values()]
+            .filter(
+              (person) =>
+                person.roleIds.includes(roleId) &&
+                !usedPersonIds.has(person.id) &&
+                !datesByPerson.get(person.id)?.has(meeting.date),
+            )
+            .sort((first, second) => this.compareCandidates(first, second, roleId))[0];
+        }
 
-        const chosen = candidates[0];
         if (chosen === undefined) {
           const hole: GeneratedAssignment = { meetingDate: meeting.date, roleId, personId: null };
           assignments.push(hole);
@@ -70,6 +87,69 @@ export class RosterGenerator {
     }
 
     return { assignments, unassigned };
+  }
+
+  /**
+   * Construye el orden de rotación del rol: primero quien lleva menos asignaciones
+   * de ese rol en el periodo anterior, luego quien lleva más tiempo sin asignación.
+   */
+  private buildRotationCycle(people: Map<number, PersonState>, roleId: number): number[] {
+    return [...people.values()]
+      .filter((person) => person.roleIds.includes(roleId))
+      .sort((first, second) => this.compareRotationBase(first, second, roleId))
+      .map((person) => person.id);
+  }
+
+  /** Compara dos personas por su historial previo para fijar el turno de rotación. */
+  private compareRotationBase(first: PersonState, second: PersonState, roleId: number): number {
+    const firstRoleCount = first.priorRoleCounts.get(roleId) ?? 0;
+    const secondRoleCount = second.priorRoleCounts.get(roleId) ?? 0;
+    if (firstRoleCount !== secondRoleCount) {
+      return firstRoleCount - secondRoleCount;
+    }
+
+    const firstLast = first.priorLastAssignedDate ?? "";
+    const secondLast = second.priorLastAssignedDate ?? "";
+    if (firstLast !== secondLast) {
+      return firstLast < secondLast ? -1 : 1;
+    }
+
+    if (first.priorTotalCount !== second.priorTotalCount) {
+      return first.priorTotalCount - second.priorTotalCount;
+    }
+
+    return first.id - second.id;
+  }
+
+  /**
+   * Elige a la persona del turno de rotación que empieza en la posición indicada,
+   * saltando a quien ya tiene otra asignación ese día.
+   */
+  private pickRotationCandidate(
+    people: Map<number, PersonState>,
+    cycle: number[],
+    startPosition: number,
+    usedPersonIds: Set<number>,
+    date: string,
+    datesByPerson: Map<number, Set<string>>,
+  ): PersonState | undefined {
+    if (cycle.length === 0) {
+      return undefined;
+    }
+
+    const start = ((startPosition % cycle.length) + cycle.length) % cycle.length;
+    for (let step = 0; step < cycle.length; step += 1) {
+      const person = people.get(cycle[(start + step) % cycle.length]);
+      if (person === undefined) {
+        continue;
+      }
+      if (usedPersonIds.has(person.id) || datesByPerson.get(person.id)?.has(date)) {
+        continue;
+      }
+      return person;
+    }
+
+    return undefined;
   }
 
   /**

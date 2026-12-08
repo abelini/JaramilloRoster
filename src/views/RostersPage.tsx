@@ -2,6 +2,7 @@ import type { HtmlEscapedString } from "hono/utils/html";
 import type { PeriodRange } from "../models/Period";
 import type { Roster } from "../models/Roster";
 import { CalendarDates } from "../services/CalendarDates";
+import { Icon } from "./Icon";
 import { Layout } from "./Layout";
 
 interface RostersPageProps {
@@ -15,48 +16,82 @@ interface RostersPageProps {
 export function RostersPage(props: RostersPageProps): HtmlEscapedString | Promise<HtmlEscapedString> {
   return (
     <Layout title="Rol del periodo" active="rosters" message={props.message} error={props.error}>
-      <h2>Rol del periodo</h2>
+      <h2 class="mb-6 flex items-center text-2xl font-semibold tracking-tight text-slate-900">
+        <Icon name="clipboard-list" class="mr-3 text-brand-700" /> Rol del periodo
+      </h2>
 
-      <div class="panel-form no-print">
-        <p>
-          Siguiente periodo a generar: <strong>{CalendarDates.formatLong(props.nextPeriod.startDate)}</strong> al{" "}
-          <strong>{CalendarDates.formatLong(props.nextPeriod.endDate)}</strong>.
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm text-slate-600">
+          Siguiente periodo:{" "}
+          <strong class="font-mono text-sm font-semibold text-slate-900">
+            {CalendarDates.formatLong(props.nextPeriod.startDate)}
+          </strong>{" "}
+          al{" "}
+          <strong class="font-mono text-sm font-semibold text-slate-900">
+            {CalendarDates.formatLong(props.nextPeriod.endDate)}
+          </strong>
         </p>
         <form method="post" action="/admin/rosters/generate">
-          <button type="submit">Generar ahora</button>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
+          >
+            <Icon name="wand-magic-sparkles" /> Generar ahora
+          </button>
         </form>
       </div>
 
       {props.rosters.length === 0 ? (
-        <p class="empty">Todavía no hay roles generados.</p>
+        <p class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
+          <Icon name="clipboard-list" /> Todavía no hay roles generados.
+        </p>
       ) : (
-        <div class="table-wrap">
-          <table>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full border-collapse text-sm">
             <thead>
-              <tr>
-                <th>Periodo</th>
-                <th>Estado</th>
-                <th>Creado</th>
-                <th>Publicado</th>
-                <th class="no-print">Acciones</th>
+              <tr class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <th class="px-4 py-3 whitespace-nowrap">Periodo</th>
+                <th class="px-4 py-3 whitespace-nowrap">Estado</th>
+                <th class="px-4 py-3 whitespace-nowrap">Creado</th>
+                <th class="px-4 py-3 whitespace-nowrap">Publicado</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap print:hidden">Acciones</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-slate-100">
               {props.rosters.map((roster) => (
-                <tr>
-                  <td>
+                <tr class="transition-colors hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-mono text-xs font-medium whitespace-nowrap text-slate-900">
                     {roster.periodStart} — {roster.periodEnd}
                   </td>
-                  <td>
-                    <span class={roster.status === "published" ? "badge published" : "badge draft"}>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span
+                      class={
+                        roster.status === "published"
+                          ? "inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200"
+                          : "inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200"
+                      }
+                    >
+                      <Icon name={roster.status === "published" ? "circle-check" : "circle-pause"} class="mr-1" />
                       {roster.status === "published" ? "Publicado" : "Borrador"}
                     </span>
                   </td>
-                  <td>{roster.createdAt}</td>
-                  <td>{roster.publishedAt ?? "—"}</td>
-                  <td class="actions no-print">
-                    <a href={`/admin/rosters/${roster.id}`}>Ver rol</a>
-                    <a href={`/admin/calendar?rosterId=${roster.id}`}>Calendario</a>
+                  <td class="px-4 py-3 font-mono text-xs text-slate-500">{roster.createdAt}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-slate-500">{roster.publishedAt ?? "—"}</td>
+                  <td class="px-4 py-3 print:hidden">
+                    <div class="flex items-center justify-end gap-1">
+                      <a
+                        href={`/admin/rosters/${roster.id}`}
+                        class="inline-flex items-center rounded-lg px-2 py-1 text-sm font-medium text-brand-700 transition hover:bg-brand-50"
+                      >
+                        <Icon name="table-list" /> Ver rol
+                      </a>
+                      <a
+                        href={`/admin/calendar?rosterId=${roster.id}`}
+                        class="inline-flex items-center rounded-lg px-2 py-1 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+                      >
+                        <Icon name="calendar-days" /> Calendario
+                      </a>
+                    </div>
                   </td>
                 </tr>
               ))}

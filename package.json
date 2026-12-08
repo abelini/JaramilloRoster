@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "concurrently -n css,worker -c cyan,green \"npm:css:watch\" \"wrangler dev\"",
+    "deploy": "npm run css:build && wrangler deploy",
+    "css:build": "tailwindcss -i src/styles/tailwind.css -o public/styles.css --minify",
+    "css:watch": "tailwindcss -i src/styles/tailwind.css -o public/styles.css --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -17,6 +19,9 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.0"

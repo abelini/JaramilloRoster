@@ -32,6 +32,7 @@ export class RosterController {
     app.get("/admin/rosters/:id", (context) => this.renderRoster(context));
     app.post("/admin/rosters/:id/publish", (context) => this.publish(context));
     app.post("/admin/rosters/:id/recalculate", (context) => this.recalculate(context));
+    app.post("/admin/rosters/:id/rotate-chairman", (context) => this.rotateChairman(context));
     app.get("/admin/rosters/:rosterId/assignments/:assignmentId/edit", (context) =>
       this.renderAssignmentEdit(context),
     );
@@ -118,6 +119,21 @@ export class RosterController {
     await this.rosterService.recalculate(id);
     return context.redirect(
       `/admin/rosters/${id}?message=${encodeURIComponent("Rol recalculado.")}`,
+      303,
+    );
+  }
+
+  /** Rota el turno del presidente una reunión y reconstruye el rol. */
+  private async rotateChairman(context: Context<{ Bindings: Env }>): Promise<Response> {
+    const id = Number(context.req.param("id"));
+    const roster = await this.rosters.findById(id);
+    if (roster === null) {
+      return context.text("Rol no encontrado.", 404);
+    }
+
+    await this.rosterService.rotateChairman(id);
+    return context.redirect(
+      `/admin/rosters/${id}?message=${encodeURIComponent("Turno del presidente rotado una reunión.")}`,
       303,
     );
   }

@@ -17,7 +17,8 @@ Aplicación web mínima sobre Cloudflare que guarda personas con permisos por ro
 | Lenguaje | TypeScript (`strict: true`) |
 | Framework HTTP | Hono |
 | Base de datos | Cloudflare D1 (SQLite) con migraciones de Wrangler |
-| Panel de admin | HTML renderizado en servidor (Hono JSX) + htmx, sin SPA ni paso de build de frontend |
+| Panel de admin | HTML renderizado en servidor (Hono JSX) + htmx, sin SPA |
+| Estilos | Tailwind CSS v4 compilado a `public/styles.css`; iconos del kit de Font Awesome |
 | Autenticación del panel | Cloudflare Access sobre `/admin/*` (se configura en el dashboard, sin login propio) |
 | Autenticación de la API | Bearer token guardado como secret (`API_TOKEN`) |
 | Tarea programada | Cron Trigger → handler `scheduled()` |
@@ -31,6 +32,7 @@ Aplicación web mínima sobre Cloudflare que guarda personas con permisos por ro
 - Código **completamente tipificado**: sin `any`, sin tipos implícitos, parámetros y retornos explícitos.
 - Cada método lleva un **Docblock en español** que explica qué hace.
 - Fuera de los Docblocks, solo comentarios cortos y sencillos en líneas donde la lógica no sea evidente. Nada de comentarios obvios.
+- Los estilos se escriben con **utilidades de Tailwind** en el JSX; no se añaden hojas CSS nuevas. Tras cambiar clases o `src/styles/tailwind.css`, ejecutar `npm run css:build` (o dejar `npm run dev`, que vigila el CSS).
 
 ## Estructura del proyecto
 
@@ -42,9 +44,11 @@ src/
   repositories/             PersonRepository, ImportantDateRepository, MeetingRepository, RosterRepository, SettingsRepository
   models/                   interfaces de dominio
   views/                    componentes JSX del panel
+  styles/tailwind.css       hoja fuente de Tailwind (tokens y reglas de impresión)
   types/Env.ts              bindings (DB, API_TOKEN)
 migrations/                 SQL numerado
 test/                       pruebas Vitest
+public/                     assets servidos por el Worker (styles.css compilado, htmx)
 wrangler.toml
 ```
 
@@ -80,6 +84,7 @@ Datos iniciales:
 6. **Orden de los puestos rotativos**: `chairman` (presidente) y `articleReader` (lector de la Atalaya) se asignan **antes que el resto**, en ese orden, para que ningún otro rol les quite el turno. Siguen el turno que produce el balanceo y las excepciones manuales pueden alterarlo después.
 7. Después de esos dos, los roles con menos candidatos se resuelven primero para evitar quedarse sin gente.
 8. Si un rol queda sin candidatos, **no repetir persona**: dejar el hueco marcado como `unassigned` y reportarlo en el resultado del generador para que el administrador lo resuelva.
+9. El turno del **presidente** se puede rotar una reunión con el botón «Rotar presidente», para no repetir con el cierre del periodo anterior. El desfase se guarda en `rosters.rotationOffset` y un recálculo posterior lo conserva; el resto de roles no se rota.
 
 ## Fechas importantes y su efecto
 

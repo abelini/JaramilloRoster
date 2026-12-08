@@ -1,6 +1,7 @@
 import type { HtmlEscapedString } from "hono/utils/html";
 import type { AssignmentEditData } from "../models/AssignmentEdit";
 import { CalendarDates } from "../services/CalendarDates";
+import { Icon } from "./Icon";
 import { Layout } from "./Layout";
 
 interface AssignmentEditPageProps {
@@ -20,33 +21,59 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
 
   return (
     <Layout title="Cambiar asignación" active="rosters" message={props.message} error={props.error}>
-      <div class="roster-heading">
+      <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2>Cambiar asignación</h2>
-          <p class="hint">
-            {CalendarDates.formatLong(detail.date)} · {detail.meetingTypeLabel} · {detail.roleLabel}
+          <h2 class="flex items-center text-2xl font-semibold tracking-tight text-slate-900">
+            <Icon name="user-pen" class="mr-3 text-brand-700" /> Cambiar asignación
+          </h2>
+          <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+            <span class="font-mono">{CalendarDates.formatLong(detail.date)}</span>
+            <span class="text-slate-300">·</span>
+            <span>{detail.meetingTypeLabel}</span>
+            <span class="text-slate-300">·</span>
+            <span class="font-medium text-slate-700">{detail.roleLabel}</span>
           </p>
         </div>
-        <div class="roster-actions no-print">
-          <a href={rosterHref}>Volver al rol</a>
-        </div>
+        <a
+          href={rosterHref}
+          class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+        >
+          <Icon name="arrow-left" /> Volver al rol
+        </a>
       </div>
 
-      <p class="period-info">
-        Asignada actualmente: <strong>{detail.personName ?? "sin asignar"}</strong> · Rol{" "}
-        {detail.rosterStatus === "published" ? "publicado" : "en borrador"}
+      <p class="mb-6 inline-flex flex-wrap items-center gap-x-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600 shadow-sm">
+        <Icon name="user-check" class="text-brand-700" />
+        Asignada actualmente:
+        <strong class="font-semibold text-slate-900">{detail.personName ?? "sin asignar"}</strong>
+        <span class="text-slate-300">·</span>
+        <span
+          class={
+            detail.rosterStatus === "published"
+              ? "inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200"
+              : "inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200"
+          }
+        >
+          Rol {detail.rosterStatus === "published" ? "publicado" : "en borrador"}
+        </span>
       </p>
 
       <form
         method="post"
         action={`${rosterHref}/assignments/${detail.id}`}
-        class="panel-form"
         onsubmit={confirmScript}
+        class="flex w-full max-w-3xl flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <h3>Persona que cubre el puesto</h3>
-        <label>
+        <h3 class="flex items-center text-base font-semibold text-slate-900">
+          <Icon name="user-check" class="mr-2 text-brand-700" /> Persona que cubre el puesto
+        </h3>
+
+        <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
           Persona
-          <select name="personId">
+          <select
+            name="personId"
+            class="block w-full max-w-md rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+          >
             <option value="" selected={detail.personId === null}>
               Sin asignar (dejar el hueco)
             </option>
@@ -67,35 +94,75 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
             })}
           </select>
         </label>
-        <p class="hint">
+
+        <p class="flex items-start rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+          <Icon name="circle-info" class="mt-0.5 mr-2" />
           Solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
         </p>
-        <div class="actions">
-          <button type="submit">Guardar cambio</button>
-          <a href={rosterHref}>Cancelar</a>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
+          >
+            <Icon name="floppy-disk" /> Guardar cambio
+          </button>
+          <a
+            href={rosterHref}
+            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            <Icon name="xmark" /> Cancelar
+          </a>
         </div>
       </form>
 
-      <h3>Personas activas</h3>
-      <div class="table-wrap">
-        <table>
+      <h3 class="mt-8 mb-3 flex items-center text-base font-semibold text-slate-900">
+        <Icon name="users" class="mr-2 text-brand-700" /> Personas activas
+      </h3>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full border-collapse text-sm">
           <thead>
-            <tr>
-              <th>Persona</th>
-              <th>Permiso para el rol</th>
-              <th>Ese día</th>
-              <th>Asignaciones registradas</th>
+            <tr class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              <th class="px-4 py-3 whitespace-nowrap">Persona</th>
+              <th class="px-4 py-3 whitespace-nowrap">Permiso para el rol</th>
+              <th class="px-4 py-3 whitespace-nowrap">Ese día</th>
+              <th class="px-4 py-3 whitespace-nowrap">Asignaciones registradas</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="divide-y divide-slate-100">
             {props.data.candidates.map((candidate) => (
-              <tr class={candidate.id === detail.personId ? "is-current" : undefined}>
-                <td>{candidate.name}</td>
-                <td>{candidate.canTakeRole ? "Sí" : <span class="muted">No</span>}</td>
-                <td>
-                  {candidate.busyOnDate ? <span class="unassigned">Ocupada</span> : <span class="muted">Libre</span>}
+              <tr
+                class={
+                  candidate.id === detail.personId
+                    ? "bg-brand-50/60 transition-colors"
+                    : "transition-colors hover:bg-slate-50/70"
+                }
+              >
+                <td class="px-4 py-3 font-medium text-slate-900">{candidate.name}</td>
+                <td class="px-4 py-3">
+                  {candidate.canTakeRole ? (
+                    <span class="inline-flex items-center font-medium text-emerald-700">
+                      <Icon name="circle-check" class="mr-1.5" /> Sí
+                    </span>
+                  ) : (
+                    <span class="inline-flex items-center text-slate-400">
+                      <Icon name="circle-xmark" class="mr-1.5" /> No
+                    </span>
+                  )}
                 </td>
-                <td>{candidate.assignmentCount}</td>
+                <td class="px-4 py-3">
+                  {candidate.busyOnDate ? (
+                    <span class="inline-flex items-center font-semibold text-red-600">
+                      <Icon name="user-lock" class="mr-1.5" /> Ocupada
+                    </span>
+                  ) : (
+                    <span class="inline-flex items-center text-slate-500">
+                      <Icon name="user-check" class="mr-1.5" /> Libre
+                    </span>
+                  )}
+                </td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-600">{candidate.assignmentCount}</td>
               </tr>
             ))}
           </tbody>

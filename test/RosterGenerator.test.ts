@@ -169,4 +169,47 @@ describe("RosterGenerator", () => {
     expect(articleReader?.personId).toBe(1);
     expect(chairman?.personId).toBeNull();
   });
+
+  it("rota el turno del presidente con el desfase indicado", () => {
+    const result = generator.generate({
+      meetings: [
+        { date: "2026-07-04", meetingTypeId: 2, requiredRoleIds: [1] },
+        { date: "2026-07-11", meetingTypeId: 2, requiredRoleIds: [1] },
+        { date: "2026-07-18", meetingTypeId: 2, requiredRoleIds: [1] },
+      ],
+      people: [person(1, [1]), person(2, [1]), person(3, [1])],
+      rotation: { roleId: 1, offset: 1 },
+    });
+
+    expect(result.assignments.map((assignment) => assignment.personId)).toEqual([2, 3, 1]);
+  });
+
+  it("con desfase cero mantiene el turno base", () => {
+    const result = generator.generate({
+      meetings: [
+        { date: "2026-07-04", meetingTypeId: 2, requiredRoleIds: [1] },
+        { date: "2026-07-11", meetingTypeId: 2, requiredRoleIds: [1] },
+        { date: "2026-07-18", meetingTypeId: 2, requiredRoleIds: [1] },
+      ],
+      people: [person(1, [1]), person(2, [1]), person(3, [1])],
+      rotation: { roleId: 1, offset: 0 },
+    });
+
+    expect(result.assignments.map((assignment) => assignment.personId)).toEqual([1, 2, 3]);
+  });
+
+  it("al rotar no repite a la misma persona el mismo día", () => {
+    const result = generator.generate({
+      meetings: [{ date: "2026-07-04", meetingTypeId: 2, requiredRoleIds: [1, 2] }],
+      people: [person(1, [1]), person(2, [1, 2])],
+      rolePriority: [1],
+      rotation: { roleId: 1, offset: 1 },
+    });
+
+    const chairman = result.assignments.find((assignment) => assignment.roleId === 1);
+    const otherRole = result.assignments.find((assignment) => assignment.roleId === 2);
+
+    expect(chairman?.personId).toBe(2);
+    expect(otherRole?.personId).toBeNull();
+  });
 });

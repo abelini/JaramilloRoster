@@ -9,4 +9,6 @@ export interface Roster {
   status: RosterStatus;
   createdAt: string;
   publishedAt: string | null;
+  /** Desfase aplicado al turno del presidente; 0 es el reparto base. */
+  rotationOffset: number;
 }

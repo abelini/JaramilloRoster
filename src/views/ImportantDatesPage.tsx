@@ -1,5 +1,6 @@
 import type { HtmlEscapedString } from "hono/utils/html";
 import type { ImportantDate } from "../models/ImportantDate";
+import { Icon } from "./Icon";
 import { ImportantDateForm } from "./ImportantDateForm";
 import { ImportantDatesTable } from "./ImportantDatesTable";
 import { Layout } from "./Layout";
@@ -17,7 +18,9 @@ interface ImportantDatesPageProps {
 export function ImportantDatesPage(props: ImportantDatesPageProps): HtmlEscapedString | Promise<HtmlEscapedString> {
   return (
     <Layout title="Fechas importantes" active="importantDates" message={props.message} error={props.error}>
-      <h2>Fechas importantes</h2>
+      <h2 class="mb-6 flex items-center text-2xl font-semibold tracking-tight text-slate-900">
+        <Icon name="calendar-days" class="mr-3 text-brand-700" /> Fechas importantes
+      </h2>
       <ImportantDatesTable
         dates={props.dates}
         effects={props.effects}

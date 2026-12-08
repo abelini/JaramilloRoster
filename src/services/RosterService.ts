@@ -84,6 +84,17 @@ export class RosterService {
     await this.rebuild(rosterId, { startDate: roster.periodStart, endDate: roster.periodEnd });
   }
 
+  /** Avanza una reunión el turno del presidente y reconstruye el rol. */
+  public async rotateChairman(rosterId: number): Promise<void> {
+    const roster = await this.rosters.findById(rosterId);
+    if (roster === null) {
+      throw new Error(`No existe el rol ${rosterId}.`);
+    }
+
+    await this.rosters.updateRotationOffset(rosterId, roster.rotationOffset + 1);
+    await this.rebuild(rosterId, { startDate: roster.periodStart, endDate: roster.periodEnd });
+  }
+
   /**
    * Recalcula los borradores afectados por un rango de fechas y, si se pide,
    * también los roles publicados afectados.
@@ -136,6 +147,7 @@ export class RosterService {
 
   /** Reconstruye el calendario y las asignaciones de un rol existente. */
   private async rebuild(rosterId: number, period: PeriodRange): Promise<void> {
+    const roster = await this.rosters.findById(rosterId);
     const input = await this.loadCalendarInput(period);
     const meetings = this.calendarBuilder.build(input);
     const people = await this.people.listActiveWithRoles();
@@ -153,6 +165,7 @@ export class RosterService {
       };
     });
 
+    const chairmanRoleId = this.findRoleId(input.roles, "chairman");
     const generation = this.generator.generate({
       meetings: meetings.map((meeting) => ({
         date: meeting.date,
@@ -161,9 +174,19 @@ export class RosterService {
       })),
       people: generationPeople,
       rolePriority: this.resolveRolePriority(input.roles),
+      rotation:
+        chairmanRoleId === null
+          ? undefined
+          : { roleId: chairmanRoleId, offset: roster?.rotationOffset ?? 0 },
     });
 
     await this.rosters.saveContent(rosterId, meetings, generation.assignments);
+  }
+
+  /** Devuelve el identificador de un rol por su código, o nulo si no existe. */
+  private findRoleId(roles: Role[], code: string): number | null {
+    const role = roles.find((candidate) => candidate.code === code);
+    return role?.id ?? null;
   }
 
   /** Devuelve los roles que se asignan primero: presidente y lector de la Atalaya. */

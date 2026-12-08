@@ -1,0 +1,79 @@
+@import "tailwindcss" source(none);
+@source "..";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", monospace;
+
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-800: #155e75;
+  --color-brand-900: #164e63;
+
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-slate-50);
+    color: var(--color-slate-900);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+}
+
+/* Hoja imprimible del rol: table en blanco y negro, sin controles. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .roster-table {
+    min-width: 0;
+  }
+
+  .roster-table th,
+  .roster-table td {
+    position: static !important;
+    border: 1px solid #999999;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: #000000;
+    padding: 4px 6px;
+  }
+
+  .roster-table thead th {
+    background: #eeeeee !important;
+  }
+
+  .roster-table a {
+    color: #000000;
+    text-decoration: none;
+  }
+}

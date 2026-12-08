@@ -9,6 +9,8 @@ export interface CalendarMeeting {
   meetingTypeId: number;
   requiredRoleIds: number[];
   excludedRoleIds: number[];
+  /** Verdadero cuando la reunión se muestra en la tabla pero está suspendida. */
+  suspended?: boolean;
 }
 
 /** Datos necesarios para construir el calendario de un periodo. */

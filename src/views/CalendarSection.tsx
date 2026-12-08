@@ -22,7 +22,7 @@ export function CalendarSection(props: CalendarSectionProps): HtmlEscapedString 
   return (
     <div id="calendar">
       <p class="mb-5 inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm">
-        <Icon name="calendar-days" class="mr-2 text-brand-700" />
+        <Icon name="calendar-month" class="mr-2 text-brand-700" />
         Periodo del <span class="mx-1 font-mono">{CalendarDates.formatLong(props.roster.periodStart)}</span> al{" "}
         <span class="ml-1 font-mono">{CalendarDates.formatLong(props.roster.periodEnd)}</span>
       </p>
@@ -62,7 +62,7 @@ export function CalendarSection(props: CalendarSectionProps): HtmlEscapedString 
                       type="submit"
                       class="inline-flex items-center rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
                     >
-                      <Icon name="calendar-xmark" /> Quitar reunión
+                      <Icon name="calendar-x" /> Quitar reunión
                     </button>
                   </form>
                 </header>
@@ -108,7 +108,7 @@ export function CalendarSection(props: CalendarSectionProps): HtmlEscapedString 
                       type="submit"
                       class="inline-flex items-center rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
                     >
-                      <Icon name="ban" /> Excluir rol
+                      <Icon name="x-circle" /> Excluir rol
                     </button>
                   </form>
                 )}

@@ -18,7 +18,7 @@ Aplicación web mínima sobre Cloudflare que guarda personas con permisos por ro
 | Framework HTTP | Hono |
 | Base de datos | Cloudflare D1 (SQLite) con migraciones de Wrangler |
 | Panel de admin | HTML renderizado en servidor (Hono JSX) + htmx, sin SPA |
-| Estilos | Tailwind CSS v4 compilado a `public/styles.css`; iconos del kit de Font Awesome |
+| Estilos | Tailwind CSS v4 compilado a `public/styles.css`; iconos de la fuente local `jw-icons` (`public/jw-icons.woff`) |
 | Autenticación del panel | Cloudflare Access sobre `/admin/*` (se configura en el dashboard, sin login propio) |
 | Autenticación de la API | Bearer token guardado como secret (`API_TOKEN`) |
 | Tarea programada | Cron Trigger → handler `scheduled()` |
@@ -138,7 +138,7 @@ El panel `/admin/*` no tiene autenticación en el código: se protege con una ap
 - **Personas**: listar, crear, editar, desactivar y borrar (solo si no tiene asignaciones; si las tiene, ofrecer desactivar). Cada persona tiene casillas con los roles que puede cubrir.
 - **Fechas importantes**: alta, edición y baja de asambleas, visita y conmemoración, mostrando el efecto de cada una (por ejemplo, "Semana del 23 al 29 de nov: sin reuniones").
 - **Calendario**: ver las reuniones resultantes del periodo y hacer ajustes manuales puntuales (quitar una reunión o excluir un rol). Cambiar una fecha importante recalcula el borrador; sobre un rol publicado pide confirmación.
-- **Rol del periodo**: ver el rol generado como tabla (columnas = roles, filas = fechas, igual que el PDF actual), con vista imprimible. Pulsando el nombre de una persona se cambia quién cubre el puesto (o se deja sin asignar); solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
+- **Rol del periodo**: ver el rol generado como tabla (columnas = roles, filas = fechas, igual que el PDF actual), con vista imprimible. La primera columna muestra la fecha corta y la segunda un icono con color según el tipo de reunión (libro para entre semana, atalaya para fin de semana). Las semanas sin reunión o suspendidas aparecen como filas vacías con el icono atenuado, para que no parezca que se saltaron. Pulsando el nombre de una persona se cambia quién cubre el puesto (o se deja sin asignar); solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
 - **Generar ahora**: botón para generar un periodo manualmente.
 
 ## Decisiones abiertas (preguntar antes de implementar)

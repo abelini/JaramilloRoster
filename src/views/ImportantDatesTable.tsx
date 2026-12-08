@@ -1,7 +1,7 @@
 import type { HtmlEscapedString } from "hono/utils/html";
 import { importantDateTypeLabels, type ImportantDate, type ImportantDateType } from "../models/ImportantDate";
 import { CalendarDates } from "../services/CalendarDates";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 
 interface ImportantDatesTableProps {
   dates: ImportantDate[];
@@ -9,12 +9,12 @@ interface ImportantDatesTableProps {
   publishedWarnings: Set<number>;
 }
 
-const typeIcons: Record<ImportantDateType, string> = {
-  regionalAssembly: "building-columns",
-  circuitAssemblyWithBranch: "people-group",
-  circuitAssemblyWithOverseer: "user-tie",
-  overseerVisit: "user-check",
-  memorial: "calendar-day",
+const typeIcons: Record<ImportantDateType, IconName> = {
+  regionalAssembly: "assembly-hall",
+  circuitAssemblyWithBranch: "brother-sister",
+  circuitAssemblyWithOverseer: "speaker",
+  overseerVisit: "person-speech-balloon",
+  memorial: "wine-bread",
 };
 
 /** Tabla de fechas importantes con su efecto y acciones. */
@@ -22,7 +22,7 @@ export function ImportantDatesTable(props: ImportantDatesTableProps): HtmlEscape
   if (props.dates.length === 0) {
     return (
       <p class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
-        <Icon name="calendar-days" /> Todavía no hay fechas importantes.
+        <Icon name="calendar-month" /> Todavía no hay fechas importantes.
       </p>
     );
   }
@@ -58,7 +58,7 @@ export function ImportantDatesTable(props: ImportantDatesTableProps): HtmlEscape
                 {props.effects.get(date.id) ?? "—"}
                 {props.publishedWarnings.has(date.id) ? (
                   <p class="mt-2 flex items-start rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-                    <Icon name="triangle-exclamation" class="mt-0.5 mr-2" />
+                    <Icon name="exclamation-circle" class="mt-0.5 mr-2" />
                     Afecta a un rol publicado; aplícalo con la casilla al guardar o recalcúlalo desde «Rol del periodo».
                   </p>
                 ) : null}
@@ -69,7 +69,7 @@ export function ImportantDatesTable(props: ImportantDatesTableProps): HtmlEscape
                     href={`/admin/important-dates/${date.id}/edit`}
                     class="inline-flex items-center rounded-lg px-2 py-1 text-sm font-medium text-brand-700 transition hover:bg-brand-50"
                   >
-                    <Icon name="pen-to-square" /> Editar
+                    <Icon name="pencil" /> Editar
                   </a>
                   <form
                     method="post"
@@ -83,7 +83,7 @@ export function ImportantDatesTable(props: ImportantDatesTableProps): HtmlEscape
                       aria-label="Eliminar"
                       class="inline-flex items-center rounded-lg p-1.5 text-red-600 transition hover:bg-red-50"
                     >
-                      <Icon name="trash-can" class="mr-0" />
+                      <Icon name="trash" class="mr-0" />
                     </button>
                   </form>
                 </div>

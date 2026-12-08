@@ -1,6 +1,14 @@
 @import "tailwindcss" source(none);
 @source "..";
 
+@font-face {
+  font-family: "jw-icons";
+  src: url("/jw-icons.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", monospace;
@@ -34,6 +42,18 @@
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Glifo de la fuente local jw-icons. */
+  .icon {
+    font-family: "jw-icons";
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -75,5 +95,12 @@
   .roster-table a {
     color: #000000;
     text-decoration: none;
+  }
+
+  .meeting-type-badge {
+    background: #ffffff !important;
+    border: 1px solid #999999;
+    box-shadow: none !important;
+    color: #000000 !important;
   }
 }

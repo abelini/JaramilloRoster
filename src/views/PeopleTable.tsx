@@ -12,7 +12,7 @@ export function PeopleTable(props: PeopleTableProps): HtmlEscapedString | Promis
   if (props.people.length === 0) {
     return (
       <p class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
-        <Icon name="users" /> Todavía no hay personas registradas.
+        <Icon name="persons" /> Todavía no hay personas registradas.
       </p>
     );
   }
@@ -49,7 +49,7 @@ export function PeopleTable(props: PeopleTableProps): HtmlEscapedString | Promis
                         : "inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200"
                     }
                   >
-                    <Icon name={person.active ? "circle-check" : "circle-pause"} class="mr-1" />
+                    <Icon name={person.active ? "check-circle" : "pause-circle"} class="mr-1" />
                     {person.active ? "Activa" : "Inactiva"}
                   </span>
                 </td>
@@ -59,7 +59,7 @@ export function PeopleTable(props: PeopleTableProps): HtmlEscapedString | Promis
                       href={`/admin/people/${person.id}/edit`}
                       class="inline-flex items-center rounded-lg px-2 py-1 text-sm font-medium text-brand-700 transition hover:bg-brand-50"
                     >
-                      <Icon name="pen-to-square" /> Editar
+                      <Icon name="pencil" /> Editar
                     </a>
                     <form method="post" action={`/admin/people/${person.id}/toggle`} class="inline-flex">
                       <button
@@ -68,7 +68,7 @@ export function PeopleTable(props: PeopleTableProps): HtmlEscapedString | Promis
                         aria-label={person.active ? "Desactivar" : "Activar"}
                         class="inline-flex items-center rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                       >
-                        <Icon name={person.active ? "user-slash" : "user-check"} class="mr-0" />
+                        <Icon name={person.active ? "x-circle" : "check-circle"} class="mr-0" />
                       </button>
                     </form>
                     {assignmentCount === 0 ? (
@@ -84,12 +84,12 @@ export function PeopleTable(props: PeopleTableProps): HtmlEscapedString | Promis
                           aria-label="Borrar"
                           class="inline-flex items-center rounded-lg p-1.5 text-red-600 transition hover:bg-red-50"
                         >
-                          <Icon name="trash-can" class="mr-0" />
+                          <Icon name="trash" class="mr-0" />
                         </button>
                       </form>
                     ) : (
                       <span class="inline-flex items-center text-xs font-medium text-slate-400">
-                        <Icon name="circle-info" class="mr-1" /> {assignmentCount} asignaciones
+                        <Icon name="information-circle" class="mr-1" /> {assignmentCount} asignaciones
                       </span>
                     )}
                   </div>

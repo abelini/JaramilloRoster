@@ -20,7 +20,7 @@ export function PeoplePage(props: PeoplePageProps): HtmlEscapedString | Promise<
   return (
     <Layout title="Personas" active="people" message={props.message} error={props.error}>
       <h2 class="mb-6 flex items-center text-2xl font-semibold tracking-tight text-slate-900">
-        <Icon name="users" class="mr-3 text-brand-700" /> Personas
+        <Icon name="persons" class="mr-3 text-brand-700" /> Personas
       </h2>
       <PeopleTable people={props.people} assignmentCounts={props.assignmentCounts} />
       <PersonForm roles={props.roles} editing={props.editing} />

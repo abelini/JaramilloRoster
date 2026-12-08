@@ -7,7 +7,7 @@ import { ImportantDateRules } from "./ImportantDateRules";
 /** Reglas fijas de las fechas importantes y del calendario de reuniones. */
 export class MeetingCalendarBuilder {
   /** Construye las reuniones del periodo aplicando horarios y fechas importantes. */
-  public build(input: CalendarBuildInput): CalendarMeeting[] {
+  public build(input: CalendarBuildInput, includeSuspended = false): CalendarMeeting[] {
     const roleIdsByType = new Map<number, number[]>();
     for (const relation of input.meetingTypeRoles) {
       const current = roleIdsByType.get(relation.meetingTypeId) ?? [];
@@ -25,25 +25,26 @@ export class MeetingCalendarBuilder {
 
     for (let weekStart = firstMonday; weekStart <= lastSunday; weekStart = CalendarDates.addDays(weekStart, 7)) {
       const effect = this.buildWeekEffect(weekStart, input.importantDates);
-      if (effect.hasAssembly) {
-        continue;
-      }
 
       for (const meetingType of input.meetingTypes) {
-        if (effect.suspendsMidweek && meetingType.code === "midweek") {
-          continue;
-        }
-        if (effect.suspendsWeekend && meetingType.code === "weekend") {
+        const isMidweek = meetingType.code === "midweek";
+        const suspendedByWeek = isMidweek ? effect.suspendsMidweek : effect.suspendsWeekend;
+        const suspended = effect.hasAssembly || suspendedByWeek;
+        if (suspended && !includeSuspended) {
           continue;
         }
 
-        const dates = this.findMeetingDates(meetingType, weekStart, input);
-        const finalDates =
-          effect.hasVisit && meetingType.code === "midweek"
+        const dates =
+          isMidweek && effect.hasVisit && !effect.hasAssembly
             ? this.moveMidweekToTuesday(weekStart, input)
-            : dates;
+            : this.findMeetingDates(meetingType, weekStart, input);
 
-        for (const date of finalDates) {
+        for (const date of dates) {
+          if (suspended) {
+            meetings.push({ date, meetingTypeId: meetingType.id, requiredRoleIds: [], excludedRoleIds: [], suspended: true });
+            continue;
+          }
+
           const requiredRoleIds = [...(roleIdsByType.get(meetingType.id) ?? [])].sort((a, b) => a - b);
           const excludedRoleIds = effect.hasVisit
             ? requiredRoleIds.filter((roleId) => readerRoleIds.includes(roleId))

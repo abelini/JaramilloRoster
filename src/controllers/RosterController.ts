@@ -77,15 +77,15 @@ export class RosterController {
       return context.text("Rol no encontrado.", 404);
     }
 
-    const [meetings, roles] = await Promise.all([
-      this.meetings.listByRoster(id),
+    const [rows, roles] = await Promise.all([
+      this.rosterService.listTableRows(roster),
       this.people.listRoles(),
     ]);
 
     return context.html(
       RosterPage({
         roster,
-        meetings,
+        rows,
         roles,
         message: context.req.query("message") ?? null,
         error: null,

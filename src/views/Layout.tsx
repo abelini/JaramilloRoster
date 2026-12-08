@@ -1,6 +1,6 @@
 import type { Child } from "hono/jsx";
 import type { HtmlEscapedString } from "hono/utils/html";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 
 /** Secciones de navegación del panel. */
 export type NavSection = "people" | "importantDates" | "calendar" | "rosters";
@@ -14,11 +14,11 @@ interface LayoutProps {
   children: Child;
 }
 
-const navItems: Array<{ key: NavSection; label: string; href: string; icon: string }> = [
-  { key: "people", label: "Personas", href: "/admin/people", icon: "users" },
-  { key: "importantDates", label: "Fechas importantes", href: "/admin/important-dates", icon: "calendar-days" },
+const navItems: Array<{ key: NavSection; label: string; href: string; icon: IconName }> = [
+  { key: "people", label: "Personas", href: "/admin/people", icon: "persons" },
+  { key: "importantDates", label: "Fechas importantes", href: "/admin/important-dates", icon: "calendar-month" },
   { key: "calendar", label: "Calendario", href: "/admin/calendar", icon: "calendar-check" },
-  { key: "rosters", label: "Rol del periodo", href: "/admin/rosters", icon: "clipboard-list" },
+  { key: "rosters", label: "Rol del periodo", href: "/admin/rosters", icon: "checklist" },
 ];
 
 /** Estructura HTML común del panel de administración. */
@@ -36,7 +36,6 @@ export function Layout(props: LayoutProps): HtmlEscapedString | Promise<HtmlEsca
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
         />
-        <script src="https://kit.fontawesome.com/a75f96ae3d.js" crossorigin="anonymous"></script>
         <link rel="stylesheet" href="/styles.css" />
         <script src="/htmx.min.js" defer></script>
       </head>
@@ -45,7 +44,7 @@ export function Layout(props: LayoutProps): HtmlEscapedString | Promise<HtmlEsca
           <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
             <div class="flex items-center gap-3">
               <span class="flex size-10 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
-                <Icon name="clipboard-list" class="mr-0" />
+                <Icon name="checklist" class="mr-0" />
               </span>
               <div>
                 <h1 class="text-base font-semibold tracking-tight text-slate-900">Rol de asignaciones</h1>

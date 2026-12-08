@@ -92,6 +92,18 @@ export class CalendarDates {
     }).format(CalendarDates.parse(value));
   }
 
+  /** Formatea una fecha corta en español, por ejemplo "Jue 7 ene". */
+  public static formatShort(value: string): string {
+    const formatted = new Intl.DateTimeFormat("es-ES", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(CalendarDates.parse(value));
+    const compact = formatted.replace(",", "");
+    return compact.charAt(0).toUpperCase() + compact.slice(1);
+  }
+
   /** Formatea la semana de una fecha, por ejemplo "Semana del 23 al 29 de nov". */
   public static formatWeekLabel(value: string): string {
     const monday = CalendarDates.startOfWeek(value);

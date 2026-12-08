@@ -249,7 +249,7 @@ wrangler.toml
 
 El panel usa **Tailwind CSS v4**: los estilos se escriben como utilidades en el JSX y Tailwind compila un único `public/styles.css` que el Worker sirve como asset. La hoja fuente es `src/styles/tailwind.css`, con los tokens de color y tipografía en `@theme`, la tipografía Inter y JetBrains Mono para fechas, y las reglas de impresión.
 
-Los iconos vienen del kit de Font Awesome `a75f96ae3d`, cargado desde su CDN; el kit solo responde a los dominios autorizados en la cuenta de Font Awesome, así que `localhost` debe estar en esa lista para verlos en desarrollo.
+Los iconos vienen de la fuente local **jw-icons** (`public/jw-icons.woff`, copiada de `assets/jw-icons.woff`), servida por el Worker sin CDN. Los códigos Unicode usados están en `src/views/Icon.tsx`; si necesitas un glifo nuevo, inspecciona la fuente y añádelo a ese mapa. En el rol, la reunión de entre semana usa `meeting-workbook-stack` en color turquesa y la de fin de semana `watchtower` en índigo; las reuniones suspendidas se muestran atenuadas.
 
 La vista del rol conserva una hoja de impresión propia: en papel se ocultan la navegación, los formularios y los botones, y la tabla pasa a blanco y negro.
 

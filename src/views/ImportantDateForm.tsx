@@ -36,7 +36,7 @@ export function ImportantDateForm(props: ImportantDateFormProps): HtmlEscapedStr
       class="mt-8 flex w-full max-w-3xl flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm print:hidden"
     >
       <h3 class="flex items-center text-base font-semibold text-slate-900">
-        <Icon name={editing === null ? "calendar-plus" : "calendar-day"} class="mr-2 text-brand-700" />
+        <Icon name="calendar" class="mr-2 text-brand-700" />
         {editing === null ? "Nueva fecha importante" : "Editar fecha importante"}
       </h3>
 
@@ -89,7 +89,7 @@ export function ImportantDateForm(props: ImportantDateFormProps): HtmlEscapedStr
           type="submit"
           class="inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
         >
-          <Icon name={editing === null ? "calendar-plus" : "floppy-disk"} />
+          <Icon name={editing === null ? "calendar" : "floppy-disk"} />
           {editing === null ? "Añadir fecha" : "Guardar cambios"}
         </button>
         {editing === null ? null : (
@@ -97,7 +97,7 @@ export function ImportantDateForm(props: ImportantDateFormProps): HtmlEscapedStr
             href="/admin/important-dates"
             class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
-            <Icon name="xmark" /> Cancelar
+            <Icon name="x-circle" /> Cancelar
           </a>
         )}
       </div>

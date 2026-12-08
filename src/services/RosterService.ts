@@ -1,8 +1,10 @@
 import type { CalendarBuildInput } from "../models/Calendar";
 import type { PeriodRange } from "../models/Period";
 import type { Role } from "../models/Role";
+import type { Roster } from "../models/Roster";
 import type { GeneratePeriodResult, RecalculationResult } from "../models/RosterOutcome";
 import type { RosterGenerationPerson } from "../models/RosterGeneration";
+import type { RosterTableRow } from "../models/RosterTable";
 import { ImportantDateRepository } from "../repositories/ImportantDateRepository";
 import { MeetingRepository } from "../repositories/MeetingRepository";
 import { PersonRepository } from "../repositories/PersonRepository";
@@ -125,6 +127,58 @@ export class RosterService {
   /** Publica un rol y guarda la fecha de publicación. */
   public async publish(rosterId: number): Promise<void> {
     await this.rosters.updateStatus(rosterId, "published", new Date().toISOString());
+  }
+
+  /**
+   * Devuelve las filas de la tabla del rol incluyendo las reuniones suspendidas,
+   * para que las semanas sin asignaciones no parezcan saltadas.
+   */
+  public async listTableRows(roster: Roster): Promise<RosterTableRow[]> {
+    const input = await this.loadCalendarInput({ startDate: roster.periodStart, endDate: roster.periodEnd });
+    const slots = this.calendarBuilder.build(input, true);
+    const actual = await this.meetings.listByRoster(roster.id);
+    const actualByKey = new Map(actual.map((meeting) => [`${meeting.date}|${meeting.meetingTypeId}`, meeting]));
+    const typeById = new Map(input.meetingTypes.map((type) => [type.id, type]));
+    const rows: RosterTableRow[] = [];
+    const usedKeys = new Set<string>();
+
+    for (const slot of slots) {
+      const key = `${slot.date}|${slot.meetingTypeId}`;
+      const meeting = actualByKey.get(key);
+      if (meeting !== undefined) {
+        usedKeys.add(key);
+      }
+      const type = typeById.get(slot.meetingTypeId);
+      rows.push({
+        date: slot.date,
+        meetingTypeId: slot.meetingTypeId,
+        meetingTypeCode: type?.code ?? "",
+        meetingTypeLabel: type?.label ?? "",
+        assignments: meeting?.assignments ?? [],
+        excludedRoleIds: meeting?.excludedRoleIds ?? [],
+        suspended: meeting === undefined,
+      });
+    }
+
+    for (const meeting of actual) {
+      const key = `${meeting.date}|${meeting.meetingTypeId}`;
+      if (usedKeys.has(key)) {
+        continue;
+      }
+      rows.push({
+        date: meeting.date,
+        meetingTypeId: meeting.meetingTypeId,
+        meetingTypeCode: meeting.meetingTypeCode,
+        meetingTypeLabel: meeting.meetingTypeLabel,
+        assignments: meeting.assignments,
+        excludedRoleIds: meeting.excludedRoleIds,
+        suspended: false,
+      });
+    }
+
+    return rows.sort(
+      (first, second) => first.date.localeCompare(second.date) || first.meetingTypeId - second.meetingTypeId,
+    );
   }
 
   /** Elimina una reunión concreta de un rol. */

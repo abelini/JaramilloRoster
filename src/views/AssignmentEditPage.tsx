@@ -24,7 +24,7 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
       <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 class="flex items-center text-2xl font-semibold tracking-tight text-slate-900">
-            <Icon name="user-pen" class="mr-3 text-brand-700" /> Cambiar asignación
+            <Icon name="pencil" class="mr-3 text-brand-700" /> Cambiar asignación
           </h2>
           <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
             <span class="font-mono">{CalendarDates.formatLong(detail.date)}</span>
@@ -38,12 +38,12 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
           href={rosterHref}
           class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
         >
-          <Icon name="arrow-left" /> Volver al rol
+          <Icon name="arrow-curved-left" /> Volver al rol
         </a>
       </div>
 
       <p class="mb-6 inline-flex flex-wrap items-center gap-x-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600 shadow-sm">
-        <Icon name="user-check" class="text-brand-700" />
+        <Icon name="check-circle" class="text-brand-700" />
         Asignada actualmente:
         <strong class="font-semibold text-slate-900">{detail.personName ?? "sin asignar"}</strong>
         <span class="text-slate-300">·</span>
@@ -65,7 +65,7 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
         class="flex w-full max-w-3xl flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
       >
         <h3 class="flex items-center text-base font-semibold text-slate-900">
-          <Icon name="user-check" class="mr-2 text-brand-700" /> Persona que cubre el puesto
+          <Icon name="check-circle" class="mr-2 text-brand-700" /> Persona que cubre el puesto
         </h3>
 
         <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
@@ -96,7 +96,7 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
         </label>
 
         <p class="flex items-start rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-          <Icon name="circle-info" class="mt-0.5 mr-2" />
+          <Icon name="information-circle" class="mt-0.5 mr-2" />
           Solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
         </p>
 
@@ -111,13 +111,13 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
             href={rosterHref}
             class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
-            <Icon name="xmark" /> Cancelar
+            <Icon name="x-circle" /> Cancelar
           </a>
         </div>
       </form>
 
       <h3 class="mt-8 mb-3 flex items-center text-base font-semibold text-slate-900">
-        <Icon name="users" class="mr-2 text-brand-700" /> Personas activas
+        <Icon name="persons" class="mr-2 text-brand-700" /> Personas activas
       </h3>
 
       <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -143,22 +143,22 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
                 <td class="px-4 py-3">
                   {candidate.canTakeRole ? (
                     <span class="inline-flex items-center font-medium text-emerald-700">
-                      <Icon name="circle-check" class="mr-1.5" /> Sí
+                      <Icon name="check-circle" class="mr-1.5" /> Sí
                     </span>
                   ) : (
                     <span class="inline-flex items-center text-slate-400">
-                      <Icon name="circle-xmark" class="mr-1.5" /> No
+                      <Icon name="x-circle" class="mr-1.5" /> No
                     </span>
                   )}
                 </td>
                 <td class="px-4 py-3">
                   {candidate.busyOnDate ? (
                     <span class="inline-flex items-center font-semibold text-red-600">
-                      <Icon name="user-lock" class="mr-1.5" /> Ocupada
+                      <Icon name="lock" class="mr-1.5" /> Ocupada
                     </span>
                   ) : (
                     <span class="inline-flex items-center text-slate-500">
-                      <Icon name="user-check" class="mr-1.5" /> Libre
+                      <Icon name="check-circle" class="mr-1.5" /> Libre
                     </span>
                   )}
                 </td>

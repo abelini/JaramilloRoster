@@ -25,7 +25,7 @@ export function CalendarPage(props: CalendarPageProps): HtmlEscapedString | Prom
 
       {props.rosters.length === 0 ? (
         <p class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
-          <Icon name="circle-info" /> Todavía no hay ningún rol generado.{" "}
+          <Icon name="information-circle" /> Todavía no hay ningún rol generado.{" "}
           <a
             href="/admin/rosters"
             class="font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 hover:decoration-brand-600"
@@ -56,7 +56,7 @@ export function CalendarPage(props: CalendarPageProps): HtmlEscapedString | Prom
             type="submit"
             class="inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
           >
-            <Icon name="calendar-days" /> Ver calendario
+            <Icon name="calendar-month" /> Ver calendario
           </button>
         </form>
       )}

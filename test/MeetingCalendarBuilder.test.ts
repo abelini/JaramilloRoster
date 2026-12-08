@@ -44,16 +44,20 @@ function build(
   periodStart: string,
   periodEnd: string,
   importantDates: ImportantDate[] = [],
+  includeSuspended = false,
 ): CalendarMeeting[] {
-  return new MeetingCalendarBuilder().build({
-    periodStart,
-    periodEnd,
-    roles,
-    meetingTypes,
-    meetingTypeRoles,
-    schedules,
-    importantDates,
-  });
+  return new MeetingCalendarBuilder().build(
+    {
+      periodStart,
+      periodEnd,
+      roles,
+      meetingTypes,
+      meetingTypeRoles,
+      schedules,
+      importantDates,
+    },
+    includeSuspended,
+  );
 }
 
 /** Crea una fecha importante con identificador incremental. */
@@ -180,5 +184,41 @@ describe("MeetingCalendarBuilder", () => {
 
     const weekend = meetings.find((meeting) => meeting.date === "2026-03-21");
     expect(weekend?.excludedRoleIds).toEqual([5]);
+  });
+
+  it("incluye como suspendidas las reuniones de una semana de asamblea", () => {
+    const meetings = build(
+      "2026-03-01",
+      "2026-03-31",
+      [importantDate(1, "regionalAssembly", "2026-03-10")],
+      true,
+    );
+    const week = meetings.filter((meeting) => CalendarDates.isWithin(meeting.date, "2026-03-09", "2026-03-15"));
+
+    expect(week.map((meeting) => meeting.date)).toEqual(["2026-03-12", "2026-03-14"]);
+    expect(week.every((meeting) => meeting.suspended === true)).toBe(true);
+    expect(week.every((meeting) => meeting.requiredRoleIds.length === 0)).toBe(true);
+  });
+
+  it("la reunión suspendida de una visita conserva el martes", () => {
+    const meetings = build(
+      "2026-03-01",
+      "2026-03-31",
+      [importantDate(1, "overseerVisit", "2026-03-18"), importantDate(2, "memorial", "2026-03-19")],
+      true,
+    );
+    const suspended = meetings.find((meeting) => meeting.date === "2026-03-17");
+
+    expect(suspended?.meetingTypeId).toBe(1);
+    expect(suspended?.suspended).toBe(true);
+    expect(meetings.some((meeting) => meeting.date === "2026-03-19")).toBe(false);
+  });
+
+  it("sin reuniones suspendidas las filas vacías no aparecen por defecto", () => {
+    const meetings = build("2026-03-01", "2026-03-31", [
+      importantDate(1, "memorial", "2026-03-21"),
+    ]);
+
+    expect(meetings.some((meeting) => meeting.suspended === true)).toBe(false);
   });
 });

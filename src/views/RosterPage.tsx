@@ -5,7 +5,7 @@ import type { RosterTableRow } from "../models/RosterTable";
 import { CalendarDates } from "../services/CalendarDates";
 import { Icon } from "./Icon";
 import { Layout } from "./Layout";
-import { MeetingTypeBadge } from "./MeetingTypeBadge";
+import { MeetingTypeCell } from "./MeetingTypeCell";
 
 interface RosterPageProps {
   roster: Roster;
@@ -105,8 +105,8 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
           <table class="roster-table w-full border-collapse text-sm">
             <thead>
               <tr class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                <th class="sticky left-0 z-10 bg-slate-50 px-4 py-3 whitespace-nowrap">Fecha</th>
-                <th class="px-4 py-3 whitespace-nowrap">Día</th>
+                <th class="sticky left-0 z-10 bg-slate-50 px-3 py-3 text-center whitespace-nowrap">Día</th>
+                <th class="px-4 py-3 whitespace-nowrap">Fecha</th>
                 {props.roles.map((role) => (
                   <th class="px-4 py-3 whitespace-nowrap">{role.shortLabel || role.label}</th>
                 ))}
@@ -120,18 +120,12 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
 
                 return (
                   <tr class="group transition-colors hover:bg-slate-50/70">
+                    <MeetingTypeCell code={row.meetingTypeCode} label={row.meetingTypeLabel} muted={row.suspended} />
                     <td
-                      class="sticky left-0 z-10 bg-white px-4 py-3 font-mono text-xs font-medium whitespace-nowrap text-slate-700 group-hover:bg-slate-50 print:bg-white"
+                      class="bg-white px-4 py-3 font-mono text-xs font-medium whitespace-nowrap text-slate-700 group-hover:bg-slate-50 print:bg-white"
                       title={CalendarDates.formatLong(row.date)}
                     >
                       {CalendarDates.formatShort(row.date)}
-                    </td>
-                    <td class="px-4 py-3">
-                      <MeetingTypeBadge
-                        code={row.meetingTypeCode}
-                        label={row.meetingTypeLabel}
-                        muted={row.suspended}
-                      />
                     </td>
                     {props.roles.map((role) => {
                       if (row.suspended) {

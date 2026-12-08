@@ -97,10 +97,8 @@
     text-decoration: none;
   }
 
-  .meeting-type-badge {
+  .meeting-type-cell {
     background: #ffffff !important;
-    border: 1px solid #999999;
-    box-shadow: none !important;
     color: #000000 !important;
   }
 }

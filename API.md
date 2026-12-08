@@ -45,7 +45,7 @@ En los ejemplos se usa la forma abreviada `GET /api/assignments`; la llamada rea
 |---|---|
 | `GET /api/assignments` | El rol del periodo (asignaciones por reunión) |
 | `GET /api/people` | Lista de personas (`id` y `name`) para resolver nombres a `personId` |
-| `GET /` | Comprobación de salud: `{"name":"roster-app","status":"ok"}` |
+| `GET /` | Redirige (`302`) a `/admin`, el panel de administración |
 
 No existe un endpoint de catálogo de puestos ni de tipos de reunión: los códigos
 que devuelve `/api/assignments` se describen en [Códigos](#códigos-de-puesto-y-de-tipo-de-reunión).

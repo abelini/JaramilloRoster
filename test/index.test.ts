@@ -107,11 +107,11 @@ const createRosterDatabase = (rows: FakeRoster[] = rosters): D1Database => {
 };
 
 describe("Worker", () => {
-  it("responde el chequeo básico en la raíz", async () => {
+  it("redirige la raíz al panel de administración", async () => {
     const response = await worker.fetch(new Request("http://localhost/"), env, context);
 
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ name: "roster-app", status: "ok" });
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/admin");
   });
 
   it("redirige al panel con o sin barra final", async () => {

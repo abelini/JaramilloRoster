@@ -157,6 +157,7 @@ export class RosterService {
         assignments: meeting?.assignments ?? [],
         excludedRoleIds: meeting?.excludedRoleIds ?? [],
         suspended: meeting === undefined,
+        suspension: slot.suspension,
       });
     }
 

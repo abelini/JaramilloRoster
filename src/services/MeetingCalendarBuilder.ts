@@ -41,7 +41,19 @@ export class MeetingCalendarBuilder {
 
         for (const date of dates) {
           if (suspended) {
-            meetings.push({ date, meetingTypeId: meetingType.id, requiredRoleIds: [], excludedRoleIds: [], suspended: true });
+            const suspension = effect.hasAssembly
+              ? effect.assemblyType === "regional"
+                ? "regionalAssembly"
+                : "circuitAssembly"
+              : "memorial";
+            meetings.push({
+              date,
+              meetingTypeId: meetingType.id,
+              requiredRoleIds: [],
+              excludedRoleIds: [],
+              suspended: true,
+              suspension,
+            });
             continue;
           }
 
@@ -95,6 +107,7 @@ export class MeetingCalendarBuilder {
     const weekEnd = CalendarDates.addDays(weekStart, 6);
     const effect: WeekEffect = {
       hasAssembly: false,
+      assemblyType: null,
       hasVisit: false,
       suspendsMidweek: false,
       suspendsWeekend: false,
@@ -105,8 +118,12 @@ export class MeetingCalendarBuilder {
         continue;
       }
 
-      if (ImportantDateRules.isAssembly(date.type)) {
+      if (date.type === "regionalAssembly") {
         effect.hasAssembly = true;
+        effect.assemblyType = "regional";
+      } else if (ImportantDateRules.isAssembly(date.type)) {
+        effect.hasAssembly = true;
+        effect.assemblyType = effect.assemblyType ?? "circuit";
       }
 
       if (date.type === "overseerVisit") {

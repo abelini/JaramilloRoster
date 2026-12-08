@@ -26,11 +26,13 @@ export const iconGlyphs = {
   clock: "\u{e6ae}",
   "exclamation-circle": "\u{e704}",
   lock: "\u{e76c}",
+  arena: "\u{e60a}",
   "assembly-hall": "\u{e63e}",
   "brother-sister": "\u{e679}",
   speaker: "\u{e810}",
   "person-speech-balloon": "\u{e7b2}",
   "wine-bread": "\u{e89a}",
+  "wine-bread--fill": "\u{e89b}",
   "meeting-workbook-stack": "\u{e780}",
   watchtower: "\u{e890}",
 } as const;

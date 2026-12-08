@@ -104,8 +104,8 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
         <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
           <table class="roster-table w-full border-collapse text-sm">
             <thead>
-              <tr class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                <th class="sticky left-0 z-10 bg-slate-50 px-3 py-3 text-center whitespace-nowrap">Día</th>
+              <tr class="bg-accent text-left text-xs font-semibold tracking-wider text-slate-900 uppercase">
+                <th class="sticky left-0 z-10 bg-accent px-3 py-3 text-center whitespace-nowrap">Día</th>
                 <th class="px-4 py-3 whitespace-nowrap">Fecha</th>
                 {props.roles.map((role) => (
                   <th class="px-4 py-3 whitespace-nowrap">{role.shortLabel || role.label}</th>
@@ -120,7 +120,12 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
 
                 return (
                   <tr class="group transition-colors hover:bg-slate-50/70">
-                    <MeetingTypeCell code={row.meetingTypeCode} label={row.meetingTypeLabel} muted={row.suspended} />
+                    <MeetingTypeCell
+                      code={row.meetingTypeCode}
+                      label={row.meetingTypeLabel}
+                      muted={row.suspended}
+                      suspension={row.suspension}
+                    />
                     <td
                       class="bg-white px-4 py-3 font-mono text-xs font-medium whitespace-nowrap text-slate-700 group-hover:bg-slate-50 print:bg-white"
                       title={CalendarDates.formatLong(row.date)}

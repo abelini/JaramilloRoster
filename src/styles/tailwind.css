@@ -28,6 +28,9 @@
   --color-midweek: #a43d3b;
   --color-weekend: rgb(19, 141, 165);
 
+  /* Acento primario de DESIGN.md, usado en la cabecera de la tabla del rol. */
+  --color-accent: #00e5ff;
+
   --text-lg: 1.6rem;
 
   --radius-card: 1rem;

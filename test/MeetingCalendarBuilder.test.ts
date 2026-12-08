@@ -197,7 +197,26 @@ describe("MeetingCalendarBuilder", () => {
 
     expect(week.map((meeting) => meeting.date)).toEqual(["2026-03-12", "2026-03-14"]);
     expect(week.every((meeting) => meeting.suspended === true)).toBe(true);
+    expect(week.every((meeting) => meeting.suspension === "regionalAssembly")).toBe(true);
     expect(week.every((meeting) => meeting.requiredRoleIds.length === 0)).toBe(true);
+  });
+
+  it("distingue la asamblea de circuito y la conmemoración en las filas suspendidas", () => {
+    const circuit = build(
+      "2026-03-01",
+      "2026-03-31",
+      [importantDate(1, "circuitAssemblyWithOverseer", "2026-03-10")],
+      true,
+    );
+    const circuitWeek = circuit.filter((meeting) =>
+      CalendarDates.isWithin(meeting.date, "2026-03-09", "2026-03-15"),
+    );
+    expect(circuitWeek.every((meeting) => meeting.suspension === "circuitAssembly")).toBe(true);
+
+    const memorial = build("2026-03-01", "2026-03-31", [importantDate(1, "memorial", "2026-03-19")], true);
+    const suspended = memorial.find((meeting) => meeting.date === "2026-03-19");
+    expect(suspended?.suspended).toBe(true);
+    expect(suspended?.suspension).toBe("memorial");
   });
 
   it("la reunión suspendida de una visita conserva el martes", () => {

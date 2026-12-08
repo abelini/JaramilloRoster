@@ -123,7 +123,7 @@ export function AssignmentEditPage(props: AssignmentEditPageProps): HtmlEscapedS
       <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table class="w-full border-collapse text-sm">
           <thead>
-            <tr class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            <tr class="border-b border-brand-800 bg-brand-700 text-left text-xs font-semibold tracking-wider text-white uppercase">
               <th class="px-4 py-3 whitespace-nowrap">Persona</th>
               <th class="px-4 py-3 whitespace-nowrap">Permiso para el rol</th>
               <th class="px-4 py-3 whitespace-nowrap">Ese día</th>

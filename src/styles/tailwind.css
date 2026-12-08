@@ -98,6 +98,13 @@
     background: #eeeeee !important;
   }
 
+  /* Evita que las cabeceras azules se impriman con texto blanco sobre blanco. */
+  thead th {
+    background: #eeeeee !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
   .roster-table a {
     color: #000000;
     text-decoration: none;

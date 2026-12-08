@@ -135,10 +135,12 @@ El panel `/admin/*` no tiene autenticación en el código: se protege con una ap
 
 ## Panel de administración (`/admin`)
 
+Todas las tablas del panel comparten una cabecera resaltada en azul `#2563eb` con texto blanco y etiquetas en mayúsculas.
+
 - **Personas**: listar, crear, editar, desactivar y borrar (solo si no tiene asignaciones; si las tiene, ofrecer desactivar). Cada persona tiene casillas con los roles que puede cubrir.
 - **Fechas importantes**: alta, edición y baja de asambleas, visita y conmemoración, mostrando el efecto de cada una (por ejemplo, "Semana del 23 al 29 de nov: sin reuniones").
 - **Calendario**: ver las reuniones resultantes del periodo y hacer ajustes manuales puntuales (quitar una reunión o excluir un rol). Cambiar una fecha importante recalcula el borrador; sobre un rol publicado pide confirmación.
-- **Rol del periodo**: ver el rol generado como tabla (columnas = roles, filas = fechas, igual que el PDF actual), con vista imprimible. La cabecera se resalta en azul `#2563eb` con texto blanco y etiquetas en mayúsculas. La primera columna muestra el icono del tipo de reunión sobre un fondo de color (libro sobre `#a43d3b` para entre semana, atalaya sobre `rgb(19, 141, 165)` para fin de semana) y la segunda la fecha corta. Las semanas sin reunión o suspendidas aparecen como filas vacías con el icono atenuado, para que no parezca que se saltaron; si la suspensión viene de una fecha importante, el icono cambia según la causa: `arena` para asamblea regional, `assembly-hall` para asamblea de circuito y `wine-bread--fill` para conmemoración. Pulsando el nombre de una persona se cambia quién cubre el puesto (o se deja sin asignar); solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
+- **Rol del periodo**: ver el rol generado como tabla (columnas = roles, filas = fechas, igual que el PDF actual), con vista imprimible. La primera columna muestra el icono del tipo de reunión sobre un fondo de color (libro sobre `#a43d3b` para entre semana, atalaya sobre `rgb(19, 141, 165)` para fin de semana) y la segunda la fecha corta. Las semanas sin reunión o suspendidas aparecen como filas vacías con el icono atenuado, para que no parezca que se saltaron; si la suspensión viene de una fecha importante, el icono cambia según la causa: `arena` para asamblea regional, `assembly-hall` para asamblea de circuito y `wine-bread--fill` para conmemoración. Pulsando el nombre de una persona se cambia quién cubre el puesto (o se deja sin asignar); solo se ofrecen personas activas, habilitadas para el rol y sin otra asignación ese día.
 - **Generar ahora**: botón para generar un periodo manualmente.
 
 ## Decisiones abiertas (preguntar antes de implementar)

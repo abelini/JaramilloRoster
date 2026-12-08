@@ -104,8 +104,8 @@ export function RosterPage(props: RosterPageProps): HtmlEscapedString | Promise<
         <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
           <table class="roster-table w-full border-collapse text-sm">
             <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                <th class="sticky left-0 z-10 bg-slate-50 px-3 py-3 text-center whitespace-nowrap">Día</th>
+              <tr class="border-b border-brand-800 bg-brand-700 text-left text-xs font-semibold tracking-wider text-white uppercase">
+                <th class="sticky left-0 z-10 bg-brand-700 px-3 py-3 text-center whitespace-nowrap">Día</th>
                 <th class="px-4 py-3 whitespace-nowrap">Fecha</th>
                 {props.roles.map((role) => (
                   <th class="px-4 py-3 whitespace-nowrap">{role.shortLabel || role.label}</th>
